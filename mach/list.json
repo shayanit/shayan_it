@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Vladimir Putin",
+    "country": "Russia",
+    "headline_context": "Pushed brutal military offensives across Ukraine to capture critical territory before winter, completely defying newly expanded G7 sanctions targeting Russia's oil and gas sectors.",
+    "scores": {
+      "deception": 91,
+      "power_seeking": 98,
+      "ruthlessness": 96
+    },
+    "machiavelli_index": 95,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Vladimir_Putin",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80_%D0%9F%D1%83%D1%82%D0%B8%D0%BD_%2808-03-2024%29_%28cropped%29_%28higher_res%29_2.jpg/500px-%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80_%D0%9F%D1%83%D1%82%D0%B8%D0%BD_%2808-03-2024%29_%28cropped%29_%28higher_res%29_2.jpg"
+  },
+  {
+    "name": "Xi Jinping",
+    "country": "China",
+    "headline_context": "Deployed severe economic coercion tactics across the Indo-Pacific while simultaneously orchestrating high-level economic talks in London to systematically fracture Western trade solidarity.",
+    "scores": {
+      "deception": 94,
+      "power_seeking": 95,
+      "ruthlessness": 85
+    },
+    "machiavelli_index": 91,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Xi_Jinping",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Xi_Jinping_meets_Putin_May_2026.jpg/500px-Xi_Jinping_meets_Putin_May_2026.jpg"
+  },
+  {
+    "name": "Donald Trump",
+    "country": "United States",
+    "headline_context": "Leveraged maximum-pressure post-war leverage to force a sweeping, controversial memorandum of understanding with Iran, declaring they have agreed to 'just about everything we need.'",
+    "scores": {
+      "deception": 85,
+      "power_seeking": 97,
+      "ruthlessness": 86
+    },
+    "machiavelli_index": 89,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Donald_Trump",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Official_Presidential_Portrait_of_President_Donald_J._Trump_%282025%29_%28cropped%29%282%29.jpg/500px-Official_Presidential_Portrait_of_President_Donald_J._Trump_%282025%29_%28cropped%29%282%29.jpg"
+  },
+  {
+    "name": "Benjamin Netanyahu",
+    "country": "Israel",
+    "headline_context": "Maneuvered aggressively to bypass and ignore the unilateral U.S.-Iran memorandum of understanding, fighting to keep Israel's independent military and regional security objectives absolute.",
+    "scores": {
+      "deception": 86,
+      "power_seeking": 92,
+      "ruthlessness": 87
+    },
+    "machiavelli_index": 88,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Benjamin_Netanyahu",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Benjamin_Netanyahu%2C_February_2023.jpg/500px-Benjamin_Netanyahu%2C_February_2023.jpg"
+  },
+  {
+    "name": "Recep Tayyip Erdogan",
+    "country": "Türkiye",
+    "headline_context": "Imposed massive domestic security lockdowns across Ankara ahead of the July NATO Summit, strategically weaponizing his host status to extract concessions from both Western allies and regional actors.",
+    "scores": {
+      "deception": 84,
+      "power_seeking": 92,
+      "ruthlessness": 79
+    },
+    "machiavelli_index": 85,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Recep_Tayyip_Erdo%C4%9Fan",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Turkish_President_Recep_Tayyip_Erdo%C4%9Fan_in_January_2024_%28cropped%29.jpg/500px-Turkish_President_Recep_Tayyip_Erdo%C4%9Fan_in_January_2024_%28cropped%29.jpg"
+  },
+  {
+    "name": "Miguel Díaz-Canel",
+    "country": "Cuba",
+    "headline_context": "Issued a fierce, highly provocative global warning that Cuba is prepared to fight 'to the very last drop of blood' against potential U.S. military interventions, exploiting geopolitical instability to shore up domestic regime control.",
+    "scores": {
+      "deception": 76,
+      "power_seeking": 86,
+      "ruthlessness": 83
+    },
+    "machiavelli_index": 82,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Miguel_D%C3%ADaz-Canel",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Miguel_Diaz-Canel_on_July_7%2C_2025_%28cropped%29.jpg/500px-Miguel_Diaz-Canel_on_July_7%2C_2025_%28cropped%29.jpg"
+  },
+  {
+    "name": "Jamieson Greer",
+    "country": "United States",
+    "headline_context": "U.S. Trade Representative who ruthlessly gridlocked the USMCA review deadline, intentionally extending negotiations past the cutoff to force Canada and Mexico into accepting harsh, unilateral trade terms.",
+    "scores": {
+      "deception": 70,
+      "power_seeking": 82,
+      "ruthlessness": 76
+    },
+    "machiavelli_index": 76,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Jamieson_Greer",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Official_portrait_of_U.S._Trade_Representative_Jamieson_Greer_%28cropped_2%29.jpg/500px-Official_portrait_of_U.S._Trade_Representative_Jamieson_Greer_%28cropped_2%29.jpg"
+  },
+  {
+    "name": "Emmanuel Macron",
+    "country": "France",
+    "headline_context": "Spearheaded an independent, multinational defensive naval initiative in the Strait of Hormuz to guarantee European maritime trade routing, deliberately asserting strategic military autonomy separate from Washington.",
+    "scores": {
+      "deception": 72,
+      "power_seeking": 83,
+      "ruthlessness": 64
+    },
+    "machiavelli_index": 73,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Emmanuel_Macron",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Emmanuel_Macron_2025_%28cropped%29.jpg/500px-Emmanuel_Macron_2025_%28cropped%29.jpg"
+  },
+  {
+    "name": "Ferdinand Marcos Jr.",
+    "country": "Philippines",
+    "headline_context": "Forged a high-stakes bilateral economic and security pact with Canada explicitly designed to construct an aggressive regional counterweight against Chinese maritime expansion.",
+    "scores": {
+      "deception": 62,
+      "power_seeking": 80,
+      "ruthlessness": 60
+    },
+    "machiavelli_index": 67,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Bongbong_Marcos",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Portrait_of_President_Ferdinand_R._Marcos%2C_Jr_%28cropped2%29.jpg/500px-Portrait_of_President_Ferdinand_R._Marcos%2C_Jr_%28cropped2%29.jpg"
+  },
+  {
+    "name": "Mark Carney",
+    "country": "Canada",
+    "headline_context": "Leveraged Canada's expanding energy pipeline infrastructure to aggressively displace Middle Eastern supply chains within the G7 framework, while rapidly locking down defense-economic alliances across Southeast Asia.",
+    "scores": {
+      "deception": 56,
+      "power_seeking": 81,
+      "ruthlessness": 58
+    },
+    "machiavelli_index": 65,
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Mark_Carney",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/2025-11-14_InaugurationREM_Deux-Montagnes_Mark_Carney.jpg/500px-2025-11-14_InaugurationREM_Deux-Montagnes_Mark_Carney.jpg"
+  }
+]

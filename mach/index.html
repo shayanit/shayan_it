@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Machiavelli Index</title>
+  <meta name="description" content="The weekly ranking of the world's most ruthlessly calculating political figures." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💀%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+  <!-- ====== HERO ====== -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge">Weekly Report</div>
+      <h1 class="hero-title">The <span class="accent">Machiavelli</span> Index</h1>
+      <p class="hero-tagline">The weekly ranking of the world's most ruthlessly calculating leaders.</p>
+      <p class="hero-date">Week of July 4, 2026</p>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-icon">⚜️</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== MAIN ====== -->
+  <main class="container">
+    <!-- Stats Bar (populated by JS) -->
+    <div class="stats-bar" id="statsBar"></div>
+
+    <!-- Leaderboard (populated by JS) -->
+    <section class="leaderboard" id="leaderboard">
+      <div class="loading" id="loadingState">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Summoning the data...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-divider">
+        <span class="divider-line"></span>
+        <span class="divider-icon">☠️</span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="footer-disclaimer">
+        Satirical analytical exercise. Scores are illustrative, not factual assessments of the individuals listed.
+        The Machiavelli Index is a fictional metric for entertainment and commentary purposes only.
+      </p>
+      <p class="footer-made">The Machiavelli Index &mdash; <span id="footerYear">2026</span></p>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // --- Country → Flag Emoji Map ---
+      const FLAG_MAP = {
+        'Russia': '🇷🇺',
+        'China': '🇨🇳',
+        'United States': '🇺🇸',
+        'Israel': '🇮🇱',
+        'Türkiye': '🇹🇷',
+        'Turkey': '🇹🇷',
+        'Cuba': '🇨🇺',
+        'France': '🇫🇷',
+        'Philippines': '🇵🇭',
+        'Canada': '🇨🇦'
+      };
+
+      // --- Rank Icons (inline SVGs) ---
+      function getRankIcon(rank) {
+        if (rank === 1) {
+          // Crown
+          return `<span class="card-rank-icon"><svg viewBox="0 0 24 24" fill="none" stroke="%23c9a227" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20l2-14 4 5 2-7 2 7 4-5 2 14"/></svg></span>`;
+        }
+        if (rank === 2) {
+          // Skull
+          return `<span class="card-rank-icon"><svg viewBox="0 0 24 24" fill="none" stroke="%23b4b4be" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="7"/><circle cx="9" cy="10" r="1" fill="%23b4b4be"/><circle cx="15" cy="10" r="1" fill="%23b4b4be"/><path d="M10 15c1 .5 3 .5 4 0"/><path d="M8 18l1 2h6l1-2"/></svg></span>`;
+        }
+        if (rank === 3) {
+          // Dagger
+          return `<span class="card-rank-icon"><svg viewBox="0 0 24 24" fill="none" stroke="%23b4783c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 12l4 2 4-2L12 2z"/><path d="M12 14v8"/><path d="M9 18h6"/></svg></span>`;
+        }
+        return '';
+      }
+
+      // --- Score label formatting ---
+      function formatScoreLabel(key) {
+        return key.replace(/_/g, ' ');
+      }
+
+      // --- Render a single card ---
+      function createCard(entry, rank) {
+        const card = document.createElement('div');
+        card.className = `card rank-${rank}`;
+        card.style.animationDelay = `${rank * 0.08}s`;
+
+        const flag = FLAG_MAP[entry.country] || '🏴';
+        const rankIcon = getRankIcon(rank);
+
+        const wikiImage = entry.wikipedia_image
+          ? `<img class="card-portrait" src="${escapeHtml(entry.wikipedia_image)}" alt="${escapeHtml(entry.name)}" loading="lazy" />`
+          : `<div class="card-portrait card-portrait-placeholder">${flag}</div>`;
+
+        const wikiLink = entry.wikipedia_url
+          ? `<a class="card-wiki-link" href="${escapeHtml(entry.wikipedia_url)}" target="_blank" rel="noopener noreferrer" title="Wikipedia: ${escapeHtml(entry.name)}">📖 Wikipedia</a>`
+          : '';
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="card-rank">
+              ${rank}${rankIcon}
+            </div>
+            ${wikiImage}
+            <div class="card-name-area">
+              <a class="card-name" href="${escapeHtml(entry.wikipedia_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.name)}</a>
+              <span class="card-country">${flag} ${escapeHtml(entry.country)}</span>
+              ${wikiLink}
+            </div>
+            <div class="card-index">
+              <span class="card-index-value">${entry.machiavelli_index}</span>
+              <span class="card-index-label">Machiavelli Index</span>
+            </div>
+          </div>
+          <div class="card-headline">${escapeHtml(entry.headline_context)}</div>
+          <div class="card-scores">
+            ${Object.entries(entry.scores).map(([key, value]) => `
+              <div class="score-row">
+                <span class="score-label">${formatScoreLabel(key)}</span>
+                <div class="score-bar-track">
+                  <div class="score-bar-fill ${key}" data-width="${value}"></div>
+                </div>
+                <span class="score-value">${value}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        return card;
+      }
+
+      // --- Simple escape HTML ---
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // --- Animate score bars after render ---
+      function animateBars() {
+        const bars = document.querySelectorAll('.score-bar-fill');
+        bars.forEach(bar => {
+          const width = bar.getAttribute('data-width');
+          // Trigger reflow then set width for CSS transition
+          void bar.offsetWidth;
+          bar.style.width = width + '%';
+        });
+      }
+
+      // --- Render stats bar ---
+      function renderStats(entries) {
+        const bar = document.getElementById('statsBar');
+        const total = entries.length;
+        const highest = entries[0].machiavelli_index;
+        const avg = (entries.reduce((sum, e) => sum + e.machiavelli_index, 0) / total).toFixed(1);
+
+        bar.innerHTML = `
+          <div class="stat-item">
+            <span class="stat-value">${total}</span>
+            <span class="stat-label">Figures Tracked</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">${highest}</span>
+            <span class="stat-label">Highest Index</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">${avg}</span>
+            <span class="stat-label">Average Index</span>
+          </div>
+        `;
+      }
+
+      // --- Main ---
+      async function loadData() {
+        const leaderboard = document.getElementById('leaderboard');
+        const loadingState = document.getElementById('loadingState');
+
+        try {
+          const response = await fetch('list.json');
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          const data = await response.json();
+
+          // Sort by machiavelli_index descending
+          data.sort((a, b) => b.machiavelli_index - a.machiavelli_index);
+
+          // Remove loading state
+          loadingState.remove();
+
+          // Render stats
+          renderStats(data);
+
+          // Render cards
+          data.forEach((entry, i) => {
+            const card = createCard(entry, i + 1);
+            leaderboard.appendChild(card);
+          });
+
+          // Animate bars after a small delay (let DOM paint)
+          requestAnimationFrame(() => {
+            requestAnimationFrame(animateBars);
+          });
+
+        } catch (err) {
+          loadingState.innerHTML = `
+            <div class="error-message">
+              <h2>⚠️ Failed to Load Data</h2>
+              <p>${escapeHtml(err.message)}</p>
+              <p style="margin-top:12px;font-size:0.8rem;color:#555;">
+                Make sure <code>list.json</code> is present and you're serving via HTTP<br>
+                (e.g., <code>python -m http.server</code> or VS Code Live Server).
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      loadData();
+    })();
+  </script>
+
+</body>
+</html>
