@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Machiavelli Index</title>
-  <meta name="description" content="The weekly ranking of the world's most ruthlessly calculating political figures." />
+  <meta name="description" content="The weekly ranking of the Italy's most ruthlessly calculating political figures." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💀%3C/text%3E%3C/svg%3E" />
 </head>
@@ -15,8 +15,12 @@
     <div class="container">
       <div class="hero-badge">Weekly Report</div>
       <h1 class="hero-title">The <span class="accent">Machiavelli</span> Index</h1>
-      <p class="hero-tagline">The weekly ranking of the world's most ruthlessly calculating leaders.</p>
+      <p class="hero-tagline">The weekly ranking of the Italy's most ruthlessly calculating political figures.</p>
       <p class="hero-date">Week of July 4, 2026</p>
+      <nav class="page-nav">
+        <a href="index.html" class="active">Leaderboard</a>
+        <a href="how-it-works.html">How It Works →</a>
+      </nav>
       <div class="divider">
         <span class="divider-line"></span>
         <span class="divider-icon">⚜️</span>
@@ -59,19 +63,7 @@
     (function() {
       'use strict';
 
-      // --- Country → Flag Emoji Map ---
-      const FLAG_MAP = {
-        'Russia': '🇷🇺',
-        'China': '🇨🇳',
-        'United States': '🇺🇸',
-        'Israel': '🇮🇱',
-        'Türkiye': '🇹🇷',
-        'Turkey': '🇹🇷',
-        'Cuba': '🇨🇺',
-        'France': '🇫🇷',
-        'Philippines': '🇵🇭',
-        'Canada': '🇨🇦'
-      };
+      // --- No FLAG_MAP needed — all entries are Italian, using city+party ---
 
       // --- Rank Icons (inline SVGs) ---
       function getRankIcon(rank) {
@@ -101,16 +93,16 @@
         card.className = `card rank-${rank}`;
         card.style.animationDelay = `${rank * 0.08}s`;
 
-        const flag = FLAG_MAP[entry.country] || '🏴';
         const rankIcon = getRankIcon(rank);
 
         const wikiImage = entry.wikipedia_image
           ? `<img class="card-portrait" src="${escapeHtml(entry.wikipedia_image)}" alt="${escapeHtml(entry.name)}" loading="lazy" />`
-          : `<div class="card-portrait card-portrait-placeholder">${flag}</div>`;
+          : `<div class="card-portrait card-portrait-placeholder">👤</div>`;
 
-        const wikiLink = entry.wikipedia_url
-          ? `<a class="card-wiki-link" href="${escapeHtml(entry.wikipedia_url)}" target="_blank" rel="noopener noreferrer" title="Wikipedia: ${escapeHtml(entry.name)}">📖 Wikipedia</a>`
-          : '';
+        // Sub-scores to render as bars (exclude machiavelli_index)
+        const scoreBars = Object.entries(entry.scores).filter(
+          ([key]) => key !== 'machiavelli_index'
+        );
 
         card.innerHTML = `
           <div class="card-top">
@@ -120,17 +112,26 @@
             ${wikiImage}
             <div class="card-name-area">
               <a class="card-name" href="${escapeHtml(entry.wikipedia_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.name)}</a>
-              <span class="card-country">${flag} ${escapeHtml(entry.country)}</span>
-              ${wikiLink}
+              <div class="card-meta">
+                <span class="card-meta-line">${escapeHtml(entry.primary_city)} · ${escapeHtml(entry.party)}</span>
+                <span class="card-alignment alignment-${slugify(entry.political_alignment)}">${escapeHtml(entry.political_alignment)}</span>
+              </div>
             </div>
             <div class="card-index">
-              <span class="card-index-value">${entry.machiavelli_index}</span>
+              <span class="card-index-value">${entry.scores.machiavelli_index}</span>
               <span class="card-index-label">Machiavelli Index</span>
             </div>
           </div>
-          <div class="card-headline">${escapeHtml(entry.headline_context)}</div>
+          <div class="card-headline">${escapeHtml(entry.headline)}</div>
+          <button class="card-analysis-toggle" aria-expanded="false" aria-controls="analysis-${rank}">Read analysis</button>
+          <div class="card-analysis-wrap" id="analysis-${rank}" data-collapsed="true">
+            <div class="card-analysis">
+              <span class="card-analysis-label">Analysis</span>
+              ${escapeHtml(entry.analysis)}
+            </div>
+          </div>
           <div class="card-scores">
-            ${Object.entries(entry.scores).map(([key, value]) => `
+            ${scoreBars.map(([key, value]) => `
               <div class="score-row">
                 <span class="score-label">${formatScoreLabel(key)}</span>
                 <div class="score-bar-track">
@@ -152,6 +153,11 @@
         return div.innerHTML;
       }
 
+      // --- Slugify alignment for CSS class ---
+      function slugify(str) {
+        return str.toLowerCase().replace(/\s+/g, '-');
+      }
+
       // --- Animate score bars after render ---
       function animateBars() {
         const bars = document.querySelectorAll('.score-bar-fill');
@@ -167,8 +173,8 @@
       function renderStats(entries) {
         const bar = document.getElementById('statsBar');
         const total = entries.length;
-        const highest = entries[0].machiavelli_index;
-        const avg = (entries.reduce((sum, e) => sum + e.machiavelli_index, 0) / total).toFixed(1);
+        const highest = entries[0].scores.machiavelli_index;
+        const avg = (entries.reduce((sum, e) => sum + e.scores.machiavelli_index, 0) / total).toFixed(1);
 
         bar.innerHTML = `
           <div class="stat-item">
@@ -199,7 +205,7 @@
           const data = await response.json();
 
           // Sort by machiavelli_index descending
-          data.sort((a, b) => b.machiavelli_index - a.machiavelli_index);
+          data.sort((a, b) => b.scores.machiavelli_index - a.scores.machiavelli_index);
 
           // Remove loading state
           loadingState.remove();
@@ -216,6 +222,18 @@
           // Animate bars after a small delay (let DOM paint)
           requestAnimationFrame(() => {
             requestAnimationFrame(animateBars);
+          });
+
+          // Event delegation: analysis toggle
+          leaderboard.addEventListener('click', (e) => {
+            const btn = e.target.closest('.card-analysis-toggle');
+            if (!btn) return;
+            const wrap = document.getElementById(btn.getAttribute('aria-controls'));
+            if (!wrap) return;
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !expanded);
+            btn.textContent = expanded ? 'Read analysis' : 'Hide analysis';
+            wrap.setAttribute('data-collapsed', expanded ? 'true' : 'false');
           });
 
         } catch (err) {

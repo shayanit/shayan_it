@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How It Works — The Machiavelli Index</title>
+  <meta name="description" content="How the Machiavelli Index data is generated using DeepSeek and enriched with Wikipedia." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💀%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+  <!-- ====== HERO ====== -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge">Methodology</div>
+      <h1 class="hero-title">How The Index Is <span class="accent">Forged</span></h1>
+      <p class="hero-tagline">From raw headlines to ranked data — the full pipeline explained.</p>
+      <nav class="page-nav">
+        <a href="index.html">← Leaderboard</a>
+        <a href="how-it-works.html" class="active">How It Works</a>
+      </nav>
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-icon">⚜️</span>
+        <span class="divider-line"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== MAIN ====== -->
+  <main class="container">
+
+    <!-- Section 1: The Data Source -->
+    <section class="method-section">
+      <h2>1. The Data Source</h2>
+      <p>
+        Every week the ranking is generated using <a href="https://chat.deepseek.com" target="_blank" rel="noopener noreferrer">chat.deepseek.com</a>
+        with both <strong>DeepThink</strong> (the reasoning mode) and <strong>Search</strong> (live web search) enabled.
+        DeepSeek scans the top 20 Italian political headlines from the past seven days, then identifies the
+        10 politicians involved in the most controversial, strategic, or ruthless stories.
+      </p>
+      <p>
+        The result is a structured JSON dataset — no manual curation, no editorial bias (beyond what the
+        prompt instructs). Every entry is generated fresh each week.
+      </p>
+    </section>
+
+    <!-- Section 2: The Prompt -->
+    <section class="method-section">
+      <h2>2. The Prompt</h2>
+      <p>The exact prompt used to generate the data:</p>
+      <pre class="method-prompt">Review the top 20 Italian political headlines from the past week. Identify the 10 politicians involved in the most controversial, strategic, or ruthless news in Italy. Rate each from 0-100 on a 'Machiavelli Index' based on Deception, Power-Seeking, and Ruthlessness. For each politician, include their name, primary city of operation, political party, and political alignment (right-leaning, left-leaning, or center). Also include the headline and an analysis on why they get the score. Return the output strictly as a clean JSON array in english where the numerical metrics are nested inside a 'scores' object.</pre>
+      <p class="method-note">
+        The <kbd>DeepThink</kbd> reasoning mode ensures the model evaluates each headline critically,
+        while <kbd>Search</kbd> grounds the output in real, verifiable news sources.
+      </p>
+    </section>
+
+    <!-- Section 3: Scoring Criteria -->
+    <section class="method-section">
+      <h2>3. Scoring Criteria</h2>
+      <p>Each politician is rated on three axes, each from <strong>0–100</strong>:</p>
+      <div class="criteria-grid">
+        <div class="criteria-card">
+          <div class="criteria-icon">🎭</div>
+          <h3 class="criteria-title">Deception</h3>
+          <p class="criteria-desc">
+            How much manipulation, misdirection, or broken promises are involved.
+            Measures the gap between public statements and private intentions.
+          </p>
+        </div>
+        <div class="criteria-card">
+          <div class="criteria-icon">👑</div>
+          <h3 class="criteria-title">Power-Seeking</h3>
+          <p class="criteria-desc">
+            The raw ambition on display — coalition maneuvering, backroom deals,
+            and positioning for higher office at any cost.
+          </p>
+        </div>
+        <div class="criteria-card">
+          <div class="criteria-icon">⚔️</div>
+          <h3 class="criteria-title">Ruthlessness</h3>
+          <p class="criteria-desc">
+            Willingness to sacrifice allies, principles, or stability for personal
+            or factional gain. No quarter given.
+          </p>
+        </div>
+      </div>
+      <p class="method-note">
+        The overall <strong>Machiavelli Index</strong> is a composite derived from these three sub-scores,
+        giving a single 0–100 rating that captures the week's most calculating political actors.
+      </p>
+    </section>
+
+    <!-- Section 4: Wikipedia Enrichment -->
+    <section class="method-section">
+      <h2>4. Wikipedia Enrichment</h2>
+      <p>
+        Once DeepSeek produces the raw JSON, a helper script — <code>fetch_wiki.py</code> — enriches
+        each entry with a Wikipedia page link and a portrait image. Here is the pseudocode:
+      </p>
+      <div class="pseudo-flow">
+        <div class="pseudo-step">
+          <span class="pseudo-num">1</span>
+          <div class="pseudo-body">
+            <strong>Search Wikipedia</strong> — Call the
+            <code>action=query&list=search</code> API with the politician's name.
+            Prefer an exact title match; fall back to the first result.
+          </div>
+        </div>
+        <div class="pseudo-step">
+          <span class="pseudo-num">2</span>
+          <div class="pseudo-body">
+            <strong>Build the URL</strong> — Construct the canonical Wikipedia URL:
+            <code>https://en.wikipedia.org/wiki/&lt;Page_Title&gt;</code>
+          </div>
+        </div>
+        <div class="pseudo-step">
+          <span class="pseudo-num">3</span>
+          <div class="pseudo-body">
+            <strong>Fetch the portrait</strong> — Query the
+            <code>prop=pageimages</code> API with <code>pithumbsize=400</code>
+            to grab a 400px-wide thumbnail.
+          </div>
+        </div>
+        <div class="pseudo-step">
+          <span class="pseudo-num">4</span>
+          <div class="pseudo-body">
+            <strong>Write back</strong> — Store <code>wikipedia_url</code> and
+            <code>wikipedia_image</code> into <code>list.json</code>.
+          </div>
+        </div>
+        <div class="pseudo-step">
+          <span class="pseudo-num">5</span>
+          <div class="pseudo-body">
+            <strong>Be polite</strong> — Sleep <strong>0.5 seconds</strong> between
+            requests to avoid hammering the Wikipedia API.
+          </div>
+        </div>
+      </div>
+      <p>
+        If no Wikipedia page is found for a given name, both fields are set to
+        <code>null</code> — the leaderboard then shows a <strong>👤</strong> placeholder
+        instead of a portrait, and the name is displayed as plain text (no link).
+      </p>
+      <p class="method-note">
+        The script uses the
+        <a href="https://www.mediawiki.org/wiki/API:Main_page" target="_blank" rel="noopener noreferrer">Wikipedia Action API</a>
+        with a custom <code>User-Agent</code> header identifying itself as
+        <em>TheMachiavelliIndex/1.0</em>.
+      </p>
+    </section>
+
+    <!-- Section 5: Putting It Together -->
+    <section class="method-section">
+      <h2>5. Putting It Together</h2>
+      <p>The full pipeline in three steps:</p>
+      <ol class="pipeline-list">
+        <li><strong>Generate</strong> — DeepSeek (DeepThink + Search) produces <code>list.json</code> from the week's headlines.</li>
+        <li><strong>Enrich</strong> — <code>fetch_wiki.py</code> adds Wikipedia URLs and portrait images.</li>
+        <li><strong>Render</strong> — <code>index.html</code> fetches <code>list.json</code> client-side and builds the leaderboard.</li>
+      </ol>
+      <p>The entire site is static — no server-side processing, no database, no API keys.</p>
+      <p class="method-note">
+        <strong>Important:</strong> This is a satirical analytical exercise. Scores are illustrative,
+        not factual assessments of the individuals listed. The Machiavelli Index is a fictional metric
+        for entertainment and commentary purposes only.
+      </p>
+    </section>
+
+    <!-- Section 6: Hosting on GitHub Pages -->
+    <section class="method-section">
+      <h2>6. Hosting on GitHub Pages</h2>
+      <p>
+        The entire site is served through <strong>GitHub Pages</strong> — a free static-site
+        hosting service that serves files directly from a GitHub repository. No server to
+        manage, no build step to run, and no hosting bill.
+      </p>
+      <p>
+        The repository contains only the files you see here: <code>index.html</code>,
+        <code>how-it-works.html</code>, <code>styles.css</code>, <code>list.json</code>,
+        and <code>fetch_wiki.py</code>. GitHub Pages is configured to deploy from the
+        <code>main</code> branch's root directory, so every push to the repository
+        automatically publishes the latest version to:
+      </p>
+      <pre class="method-prompt">https://shayalj.github.io/the_machiavelli_index/</pre>
+      <p>
+        Because the site is fully static — no server-side logic, no database, no API
+        endpoints — there is no build or compilation step. The HTML, CSS, and JSON are
+        served as-is, making updates as simple as <code>git push</code>.
+      </p>
+      <p class="method-note">
+        GitHub Pages also supports custom domains via a <code>CNAME</code> file in the
+        repository root. HTTPS is enabled by default and cannot be disabled.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ====== FOOTER ====== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-divider">
+        <span class="divider-line"></span>
+        <span class="divider-icon">☠️</span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="footer-disclaimer">
+        Satirical analytical exercise. Scores are illustrative, not factual assessments of the individuals listed.
+        The Machiavelli Index is a fictional metric for entertainment and commentary purposes only.
+      </p>
+      <p class="footer-made">The Machiavelli Index &mdash; <span id="footerYear">2026</span></p>
+    </div>
+  </footer>
+
+</body>
+</html>

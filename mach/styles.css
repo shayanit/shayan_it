@@ -353,27 +353,123 @@ body::after {
   text-underline-offset: 3px;
 }
 
-.card-country {
-  font-size: 0.8rem;
-  color: #777;
-  font-weight: 400;
-  margin-left: 8px;
-}
-
-.card-wiki-link {
-  display: inline-block;
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin-top: 4px;
-  font-size: 0.7rem;
-  color: #8b0000;
-  text-decoration: none;
-  letter-spacing: 0.5px;
-  transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.card-wiki-link:hover {
+.card-meta-line {
+  font-size: 0.8rem;
+  color: #888;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* --- Political alignment pill --- */
+.card-alignment {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid;
+  line-height: 1.4;
+}
+
+.alignment-right-leaning {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.alignment-center-right {
   color: #c9a227;
-  text-shadow: 0 0 8px rgba(201, 162, 39, 0.3);
-  text-decoration: underline;
+  border-color: rgba(201, 162, 39, 0.35);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.alignment-left-leaning {
+  color: #3b82f6;
+  border-color: rgba(59, 130, 246, 0.35);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.alignment-center-left {
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(96, 165, 250, 0.08);
+}
+
+.alignment-center {
+  color: #888;
+  border-color: rgba(136, 136, 136, 0.35);
+  background: rgba(136, 136, 136, 0.08);
+}
+
+/* --- Analysis toggle button --- */
+.card-analysis-toggle {
+  display: inline-block;
+  margin: 0 0 12px 64px;
+  padding: 4px 14px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #8b0000;
+  background: transparent;
+  border: 1px solid rgba(139, 0, 0, 0.3);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.card-analysis-toggle:hover {
+  color: #c9a227;
+  border-color: rgba(201, 162, 39, 0.4);
+  text-shadow: 0 0 8px rgba(201, 162, 39, 0.2);
+}
+
+/* --- Analysis wrap (animated expand/collapse) --- */
+.card-analysis-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.35s ease;
+  margin-left: 64px;
+}
+
+.card-analysis-wrap[data-collapsed="false"] {
+  max-height: 600px;
+  opacity: 1;
+}
+
+/* --- Analysis content --- */
+.card-analysis {
+  font-size: 0.8rem;
+  color: #a8a8b0;
+  line-height: 1.65;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-left: 2px solid rgba(139, 0, 0, 0.35);
+  background: rgba(139, 0, 0, 0.05);
+  border-radius: 0 4px 4px 0;
+}
+
+.card-analysis-label {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #c9a227;
+  margin-bottom: 6px;
 }
 
 .card-index {
@@ -611,6 +707,14 @@ body::after {
     font-size: 0.8rem;
   }
 
+  .card-analysis-toggle {
+    margin-left: 0;
+  }
+
+  .card-analysis-wrap {
+    margin-left: 0;
+  }
+
   .card-scores {
     padding-left: 0;
   }
@@ -639,7 +743,303 @@ body::after {
     align-self: flex-end;
   }
 
+  .card-analysis-wrap {
+    margin-left: 0;
+  }
+
   .score-row {
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   HOW IT WORKS PAGE — Page Nav
+   ============================================================ */
+.page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(139, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(139, 0, 0, 0.12);
+}
+
+.page-nav a {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #777;
+  padding: 6px 16px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.page-nav a:hover {
+  color: #c9a227;
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.page-nav a.active {
+  color: #c9a227;
+  background: rgba(201, 162, 39, 0.08);
+  text-decoration: underline 1px #c9a227;
+  text-underline-offset: 4px;
+}
+
+/* ============================================================
+   HOW IT WORKS PAGE — Method Sections
+   ============================================================ */
+.method-section {
+  background: #13131a;
+  border: 1px solid rgba(139, 0, 0, 0.15);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.method-section h2 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #d1d1d6;
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+}
+
+.method-section h2 .accent {
+  color: #c9a227;
+}
+
+.method-section p {
+  font-size: 0.9rem;
+  color: #aaa;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.method-section p:last-child {
+  margin-bottom: 0;
+}
+
+.method-section a {
+  color: #c9a227;
+  text-decoration: underline 1px rgba(201, 162, 39, 0.3);
+  text-underline-offset: 2px;
+  transition: color 0.2s;
+}
+
+.method-section a:hover {
+  color: #e0b830;
+}
+
+.method-section code {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.8rem;
+  background: rgba(139, 0, 0, 0.1);
+  color: #d4897b;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.method-section kbd {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.75rem;
+  background: #0d0d12;
+  color: #c9a227;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+}
+
+.method-note {
+  font-size: 0.8rem !important;
+  color: #888 !important;
+  border-left: 2px solid rgba(139, 0, 0, 0.25);
+  padding-left: 14px;
+  margin-top: 14px;
+}
+
+/* --- Prompt block --- */
+.method-prompt {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: #bbb;
+  background: #0d0d12;
+  border-left: 3px solid #8b0000;
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 12px 0;
+}
+
+/* --- Criteria grid --- */
+.criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.criteria-card {
+  background: #0d0d12;
+  border: 1px solid rgba(139, 0, 0, 0.12);
+  border-radius: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.criteria-card:hover {
+  border-color: rgba(139, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.criteria-icon {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+
+.criteria-title {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #c9a227;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.criteria-desc {
+  font-size: 0.78rem !important;
+  color: #999 !important;
+  line-height: 1.6 !important;
+  margin-bottom: 0 !important;
+}
+
+/* --- Pseudo-code flow --- */
+.pseudo-flow {
+  margin: 16px 0;
+}
+
+.pseudo-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.pseudo-step:last-child {
+  border-bottom: none;
+}
+
+.pseudo-num {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(139, 0, 0, 0.2);
+  color: #c9a227;
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pseudo-body {
+  font-size: 0.85rem;
+  color: #aaa;
+  line-height: 1.6;
+  padding-top: 3px;
+}
+
+.pseudo-body strong {
+  color: #d1d1d6;
+}
+
+.pseudo-body code {
+  font-size: 0.75rem;
+}
+
+/* --- Pipeline list --- */
+.pipeline-list {
+  list-style: none;
+  counter-reset: pipeline;
+  margin: 16px 0;
+}
+
+.pipeline-list li {
+  counter-increment: pipeline;
+  font-size: 0.85rem;
+  color: #aaa;
+  line-height: 1.6;
+  padding: 8px 0 8px 36px;
+  position: relative;
+}
+
+.pipeline-list li::before {
+  content: counter(pipeline);
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(139, 0, 0, 0.2);
+  color: #c9a227;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pipeline-list li strong {
+  color: #d1d1d6;
+}
+
+/* ============================================================
+   HOW IT WORKS PAGE — Responsive
+   ============================================================ */
+@media (max-width: 640px) {
+  .criteria-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-nav {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .page-nav a {
+    font-size: 0.65rem;
+    padding: 5px 12px;
+  }
+
+  .method-section {
+    padding: 20px 16px;
+  }
+
+  .method-section h2 {
+    font-size: 1rem;
+  }
+
+  .method-prompt {
+    font-size: 0.7rem;
+    padding: 12px 14px;
+  }
+
+  .pseudo-body {
+    font-size: 0.78rem;
   }
 }
