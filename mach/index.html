@@ -198,7 +198,7 @@
         const loadingState = document.getElementById('loadingState');
 
         try {
-          const response = await fetch('list.json');
+          const response = await fetch(`list.json?t=${Date.now()}`);
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
           }
