@@ -16,7 +16,7 @@
       <div class="hero-badge">Weekly Report</div>
       <h1 class="hero-title">The <span class="accent">Machiavelli</span> Index</h1>
       <p class="hero-tagline">The weekly ranking of the Italy's most ruthlessly calculating political figures.</p>
-      <p class="hero-date">Week of July 4, 2026</p>
+      <p class="hero-date">Week of July 12, 2026</p>
       <nav class="page-nav">
         <a href="index.html" class="active">Leaderboard</a>
         <a href="how-it-works.html">How It Works →</a>
@@ -202,7 +202,10 @@
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
           }
-          const data = await response.json();
+          let data = await response.json();
+
+          // Normalize field names: JSON uses 'politician' but code expects 'name'
+          data = data.map(d => ({ ...d, name: d.politician }));
 
           // Sort by machiavelli_index descending
           data.sort((a, b) => b.scores.machiavelli_index - a.scores.machiavelli_index);

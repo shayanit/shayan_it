@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>How It Works — The Machiavelli Index</title>
-  <meta name="description" content="How the Machiavelli Index data is generated using DeepSeek and enriched with Wikipedia." />
+  <meta name="description" content="How the Machiavelli Index data is generated using Gemini 3.5 Flash Extended Thinking and enriched with Wikipedia." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💀%3C/text%3E%3C/svg%3E" />
 </head>
@@ -35,9 +35,8 @@
     <section class="method-section">
       <h2>1. The Data Source</h2>
       <p>
-        Every week the ranking is generated using <a href="https://chat.deepseek.com" target="_blank" rel="noopener noreferrer">chat.deepseek.com</a>
-        with both <strong>DeepThink</strong> (the reasoning mode) and <strong>Search</strong> (live web search) enabled.
-        DeepSeek scans the top 20 Italian political headlines from the past seven days, then identifies the
+        Every week the ranking is generated using Gemini 3.5 Flash Extended Thinking.
+       It scans the Italian political headlines from the past seven days, then identifies the
         10 politicians involved in the most controversial, strategic, or ruthless stories.
       </p>
       <p>
@@ -50,10 +49,30 @@
     <section class="method-section">
       <h2>2. The Prompt</h2>
       <p>The exact prompt used to generate the data:</p>
-      <pre class="method-prompt">Review the top 20 Italian political headlines from the past week. Identify the 10 politicians involved in the most controversial, strategic, or ruthless news in Italy. Rate each from 0-100 on a 'Machiavelli Index' based on Deception, Power-Seeking, and Ruthlessness. For each politician, include their name, primary city of operation, political party, and political alignment (right-leaning, left-leaning, or center). Also include the headline and an analysis on why they get the score. Return the output strictly as a clean JSON array in english where the numerical metrics are nested inside a 'scores' object.</pre>
+      <pre class="method-prompt">Analyze Italian political news from the past 7 days and select exactly 10 politicians involved in the most controversial, strategic, or ruthless events.
+
+Output ONLY a raw, valid JSON array.Do not include markdown formatting, code blocks, preambles, or trailing commas.Use "N/A" for any missing data.
+
+Format each of the 10 objects exactly like this:
+[
+    {
+        "politician": "Full Name",
+        "primary_city": "Main city of operation",
+        "party": "Party name",
+        "political_alignment": "right-leaning | left-leaning | center-left | center-right | center",
+        "headline": "Short summary of the news",
+        "analysis": "20–40 words explaining their score based on deception, power-seeking, and ruthlessness",
+        "scores": {
+            "deception": 0, // Integer 0-100
+            "power_seeking": 0, // Integer 0-100
+            "ruthlessness": 0, // Integer 0-100
+            "machiavelli_index": 0 // Arithmetic mean of the 3 scores, rounded to the nearest whole number
+        }
+    }
+]</pre>
       <p class="method-note">
-        The <kbd>DeepThink</kbd> reasoning mode ensures the model evaluates each headline critically,
-        while <kbd>Search</kbd> grounds the output in real, verifiable news sources.
+        The <kbd>Extended Thinking</kbd> reasoning mode ensures the model evaluates each headline critically,
+        while <kbd>Web Search</kbd> grounds the output in real, verifiable news sources.
       </p>
     </section>
 

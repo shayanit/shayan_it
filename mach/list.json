@@ -1,162 +1,162 @@
 [
   {
-    "name": "Giorgia Meloni",
+    "politician": "Giorgia Meloni",
     "primary_city": "Rome",
-    "party": "Brothers of Italy (Fratelli d'Italia)",
+    "party": "Fratelli d'Italia",
     "political_alignment": "right-leaning",
-    "headline": "Meloni fires back at Trump, tells him to worry about his own popularity after Trump claims she 'begged' for a G7 photo",
-    "analysis": "Meloni engaged in a high-stakes diplomatic confrontation with Trump, publicly accusing him of lying and defending Italian sovereignty. This involved strategic brinkmanship, leveraging nationalist sentiment for domestic political gain while managing a delicate international relationship.",
+    "headline": "Defies Trump at NATO summit and sets conditions on defense spending",
+    "analysis": "Maintained strategic independence against US pressure regarding Iran and defense spending, prioritizing national interests. Assessing ruthlessness is subjective, but her firm stance demonstrates calculated political maneuvering.",
     "scores": {
-      "deception": 70,
-      "power_seeking": 85,
-      "ruthlessness": 75,
-      "machiavelli_index": 77
+      "deception": 30,
+      "power_seeking": 80,
+      "ruthlessness": 60,
+      "machiavelli_index": 57
     },
     "wikipedia_url": "https://en.wikipedia.org/wiki/Giorgia_Meloni",
     "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Giorgia_Meloni_Official_2024_%28cropped%29.jpg/500px-Giorgia_Meloni_Official_2024_%28cropped%29.jpg"
   },
   {
-    "name": "Roberto Vannacci",
+    "politician": "Giuseppe Conte",
     "primary_city": "Rome",
-    "party": "National Future (Futuro Nazionale)",
-    "political_alignment": "right-leaning",
-    "headline": "General Roberto Vannacci launches new far-right party, threatening Meloni's grip on power",
-    "analysis": "Vannacci's move is a ruthless and calculated power play. By positioning himself as the 'authentic' nationalist right, he directly challenges Meloni's coalition, exploiting her shift toward the mainstream. His rhetoric is designed to delegitimize the current leadership and capture disillusioned voters.",
+    "party": "Movimento 5 Stelle",
+    "political_alignment": "center-left",
+    "headline": "Faces lawsuit from Grillo over party symbol while dominating the Campo Largo coalition",
+    "analysis": "Actively shaping the opposition's foreign policy narrative despite internal party turmoil. While labels of power-seeking are subjective, his consolidation of coalition leadership showcases distinct strategic ambition and resilience.",
     "scores": {
-      "deception": 65,
-      "power_seeking": 95,
-      "ruthlessness": 80,
-      "machiavelli_index": 80
+      "deception": 50,
+      "power_seeking": 85,
+      "ruthlessness": 70,
+      "machiavelli_index": 68
     },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Roberto_Vannacci",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Roberto_Vannacci_in_the_EP_in_Strasbourg_%2812%29_%28cropped%29.jpg/500px-Roberto_Vannacci_in_the_EP_in_Strasbourg_%2812%29_%28cropped%29.jpg"
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Giuseppe_Conte",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Giuseppe_Conte_Official.jpg"
   },
   {
-    "name": "Matteo Salvini",
-    "primary_city": "Milan",
-    "party": "League (Lega)",
-    "political_alignment": "right-leaning",
-    "headline": "Salvini's decline undermines Meloni's re-election bid as League polls at 6%",
-    "analysis": "Salvini's political survival is at stake. His strategic maneuvering includes internal party battles and trying to maintain relevance amidst Vannacci's rise. The ruthlessness is evident in the internal power struggles and his attempts to reclaim influence, though his declining power reduces his current effectiveness.",
+    "politician": "Beppe Grillo",
+    "primary_city": "Genoa",
+    "party": "Movimento 5 Stelle",
+    "political_alignment": "center-left",
+    "headline": "Sues Giuseppe Conte to reclaim the M5S party name and symbol",
+    "analysis": "Initiated aggressive legal action to reassert control over the movement he founded. Though ruthlessness is a matter of perspective, this move indicates a highly confrontational approach to internal party power.",
     "scores": {
-      "deception": 60,
+      "deception": 20,
+      "power_seeking": 75,
+      "ruthlessness": 80,
+      "machiavelli_index": 58
+    },
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Beppe_Grillo",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Beppe_Grillo_3.jpg/500px-Beppe_Grillo_3.jpg"
+  },
+  {
+    "politician": "Elly Schlein",
+    "primary_city": "Rome",
+    "party": "Partito Democratico",
+    "political_alignment": "center-left",
+    "headline": "Leads Campo Largo rally in Naples but faces criticism for yielding to Conte",
+    "analysis": "Strategically aligns with populist factions to unite the opposition, avoiding direct conflict on defense issues. Such political calculation highlights a focus on coalition-building over ideological rigidity, subjective as that may be.",
+    "scores": {
+      "deception": 40,
       "power_seeking": 70,
-      "ruthlessness": 65,
-      "machiavelli_index": 65
+      "ruthlessness": 40,
+      "machiavelli_index": 50
+    },
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Elly_Schlein",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Elly_Schlein_in_2023_%28cropped%29.jpg/500px-Elly_Schlein_in_2023_%28cropped%29.jpg"
+  },
+  {
+    "politician": "Matteo Salvini",
+    "primary_city": "Rome",
+    "party": "Lega",
+    "political_alignment": "right-leaning",
+    "headline": "Expresses disappointment over Vannacci's departure and cancels a major party rally",
+    "analysis": "Navigating internal party fragmentation and electoral strategy adjustments. His management of defectors reflects a continuous need to project authority, though strategic assessments depend on diverse political viewpoints.",
+    "scores": {
+      "deception": 40,
+      "power_seeking": 75,
+      "ruthlessness": 50,
+      "machiavelli_index": 55
     },
     "wikipedia_url": "https://en.wikipedia.org/wiki/Matteo_Salvini",
     "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Matteo_Salvini_in_2026.jpg/500px-Matteo_Salvini_in_2026.jpg"
   },
   {
-    "name": "Antonio Tajani",
+    "politician": "Carlo Calenda",
+    "primary_city": "Rome",
+    "party": "Azione",
+    "political_alignment": "center",
+    "headline": "Launches a new centrist initiative while fiercely attacking the Conte-Schlein alliance",
+    "analysis": "Opportunistically exploiting divisions in the left to carve out a new centrist space. The degree of power-seeking is subjective, but his sharp attacks demonstrate a highly calculated political offensive.",
+    "scores": {
+      "deception": 30,
+      "power_seeking": 70,
+      "ruthlessness": 60,
+      "machiavelli_index": 53
+    },
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Carlo_Calenda",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Carlo_Calenda_2022_%28cropped%29.jpg/500px-Carlo_Calenda_2022_%28cropped%29.jpg"
+  },
+  {
+    "politician": "Giancarlo Giorgetti",
+    "primary_city": "Rome",
+    "party": "Lega",
+    "political_alignment": "right-leaning",
+    "headline": "Drives success of state-owned enterprises on the stock market and introduces pension bonus",
+    "analysis": "Quietly consolidating economic influence through institutional success rather than vocal populism. While not overtly ruthless, his strategic financial maneuvers secure significant systemic power, demonstrating quiet but effective political ambition.",
+    "scores": {
+      "deception": 10,
+      "power_seeking": 60,
+      "ruthlessness": 30,
+      "machiavelli_index": 33
+    },
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Giancarlo_Giorgetti",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Giancarlo_Giorgetti_December_2023_%28cropped%29.jpg/500px-Giancarlo_Giorgetti_December_2023_%28cropped%29.jpg"
+  },
+  {
+    "politician": "Francesco Lollobrigida",
+    "primary_city": "Rome",
+    "party": "Fratelli d'Italia",
+    "political_alignment": "right-leaning",
+    "headline": "Pushes controversial agricultural and hunting laws forward despite ecological protests",
+    "analysis": "Steadfastly advancing his faction's agenda in agriculture despite fierce opposition. Assessments of ruthlessness vary, but his disregard for environmentalist backlash shows strong, uncompromising strategic focus to please his base.",
+    "scores": {
+      "deception": 20,
+      "power_seeking": 65,
+      "ruthlessness": 55,
+      "machiavelli_index": 47
+    },
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Francesco_Lollobrigida",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Francesco_Lollobrigida_2022_%28cropped%29.png"
+  },
+  {
+    "politician": "Antonio Tajani",
     "primary_city": "Rome",
     "party": "Forza Italia",
     "political_alignment": "center-right",
-    "headline": "Foreign Minister Tajani cancels US visit after Trump's 'offensive' comments about Meloni",
-    "analysis": "Tajani's decision to cancel his US visit is a strategic move to demonstrate solidarity with Meloni and defend national honor. This calculated show of support reinforces coalition unity while distancing Forza Italia from the Trump controversy, positioning the party as a responsible and principled actor.",
+    "headline": "Reinforces Italian diplomacy in the Balkans and defends the Premier against threats",
+    "analysis": "Expanding his diplomatic footprint and positioning himself as the reliable moderate pillar of the coalition. Seeking influence through institutional loyalty is strategic, even if power metrics remain subjective.",
     "scores": {
-      "deception": 50,
+      "deception": 15,
       "power_seeking": 60,
-      "ruthlessness": 40,
-      "machiavelli_index": 50
+      "ruthlessness": 20,
+      "machiavelli_index": 32
     },
     "wikipedia_url": "https://en.wikipedia.org/wiki/Antonio_Tajani",
     "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Minister_Antonio_Tajani_2025.jpg/500px-Minister_Antonio_Tajani_2025.jpg"
   },
   {
-    "name": "Guido Crosetto",
+    "politician": "Nicola Fratoianni",
     "primary_city": "Rome",
-    "party": "Brothers of Italy (Fratelli d'Italia)",
-    "political_alignment": "right-leaning",
-    "headline": "Defence Minister Crosetto and PM Meloni reported to ICC for alleged complicity in genocide in Gaza",
-    "analysis": "Crosetto faces a serious international legal threat that could have severe political repercussions. His response involves denying the allegations and framing them as a 'frame-up.' This situation requires careful strategic communication to manage domestic and international fallout.",
-    "scores": {
-      "deception": 55,
-      "power_seeking": 50,
-      "ruthlessness": 45,
-      "machiavelli_index": 50
-    },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Guido_Crosetto",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Guido_Crosetto_foto_ufficiale_%28cropped%29.jpg/500px-Guido_Crosetto_foto_ufficiale_%28cropped%29.jpg"
-  },
-  {
-    "name": "Barbara Floridia",
-    "primary_city": "Rome",
-    "party": "Five Star Movement (M5S)",
+    "party": "Alleanza Verdi e Sinistra",
     "political_alignment": "left-leaning",
-    "headline": "Floridia resigns as Rai Vigilance Commission head, accusing centre-right of 'arrogance' and paralysis",
-    "analysis": "Floridia's mass resignation is a strategic political gambit. By framing the centre-right as obstructionist and prioritizing 'poltrone' (seats) over reform, she aims to expose government dysfunction and rally opposition support, potentially weakening the government's control over state broadcaster Rai.",
-    "scores": {
-      "deception": 60,
-      "power_seeking": 70,
-      "ruthlessness": 65,
-      "machiavelli_index": 65
-    },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Barbara_Floridia",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Barbara_Floridia_datisenato_2018.jpg"
-  },
-  {
-    "name": "Anna Ascani",
-    "primary_city": "Rome",
-    "party": "Democratic Party (Partito Democratico)",
-    "political_alignment": "left-leaning",
-    "headline": "Deputy Speaker Ascani shuts down MP Pozzolo after he repeatedly calls her 'Mr President'",
-    "analysis": "Ascani's firm response to Pozzolo's provocative remarks is a display of authority and strategic positioning. By not backing down, she reinforces her institutional role and highlights the opposition's perceived disrespect, potentially galvanizing support for the centre-left.",
+    "headline": "Accuses the right wing of pushing an unconstitutional premierato via election law",
+    "analysis": "Leveraging constitutional fears to mobilize the opposition base. Labeling this as deceptive or ruthless is subjective, but it serves as a highly calculated tactic to delegitimize the governing majority.",
     "scores": {
       "deception": 40,
-      "power_seeking": 55,
-      "ruthlessness": 50,
-      "machiavelli_index": 48
+      "power_seeking": 50,
+      "ruthlessness": 30,
+      "machiavelli_index": 40
     },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Anna_Ascani",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Anna_Ascani_SottoSegretaria_%28cropped%29.jpg/500px-Anna_Ascani_SottoSegretaria_%28cropped%29.jpg"
-  },
-  {
-    "name": "Emanuele Pozzolo",
-    "primary_city": "Turin",
-    "party": "National Future (Futuro Nazionale)",
-    "political_alignment": "right-leaning",
-    "headline": "MP Pozzolo sparks heated Parliament clash by repeatedly calling Deputy Speaker Ascani 'Mr President'",
-    "analysis": "Pozzolo's actions appear to be a deliberate provocation designed to disrupt proceedings and gain attention. This calculated rudeness aligns with a strategy of challenging establishment norms, appealing to a base that values confrontational politics, though it risks marginalizing him.",
-    "scores": {
-      "deception": 55,
-      "power_seeking": 70,
-      "ruthlessness": 60,
-      "machiavelli_index": 62
-    },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Emanuele_Pozzolo",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Emanuele_Pozzolo_Camera_XIX.jpg"
-  },
-  {
-    "name": "Galeazzo Bignami",
-    "primary_city": "Rome",
-    "party": "Brothers of Italy (Fratelli d'Italia)",
-    "political_alignment": "right-leaning",
-    "headline": "Bignami attacks opposition on Covid commission: 'What are Pd and M5S hiding?'",
-    "analysis": "Bignami employs aggressive rhetoric to attack the opposition, insinuating they are obstructing truth. This strategic use of the Covid commission as a political weapon aims to discredit rivals and consolidate the government's narrative, demonstrating a ruthless approach to political warfare.",
-    "scores": {
-      "deception": 75,
-      "power_seeking": 65,
-      "ruthlessness": 70,
-      "machiavelli_index": 70
-    },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Galeazzo_Bignami",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Galeazzo_Bignami_daticamera_2018.jpg"
-  },
-  {
-    "name": "Ignazio La Russa",
-    "primary_city": "Rome",
-    "party": "Brothers of Italy (Fratelli d'Italia)",
-    "political_alignment": "right-leaning",
-    "headline": "La Russa tries to mediate Rai chaos after mass resignations from Vigilance Commission",
-    "analysis": "La Russa's mediation attempt is a strategic move to manage a crisis that could damage the government's reputation. By stepping in, he aims to project an image of stability and control, potentially defusing a situation that opposition parties are using to attack the executive's competence.",
-    "scores": {
-      "deception": 55,
-      "power_seeking": 60,
-      "ruthlessness": 45,
-      "machiavelli_index": 53
-    },
-    "wikipedia_url": "https://en.wikipedia.org/wiki/Ignazio_La_Russa",
-    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Ignazio_La_Russa_at_Salone_Nautico_Venezia_2025_%283x4_cropped%29.jpg/500px-Ignazio_La_Russa_at_Salone_Nautico_Venezia_2025_%283x4_cropped%29.jpg"
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Nicola_Fratoianni",
+    "wikipedia_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Nicola_Fratoianni_Quirinale_2022_%28cropped%29.jpg/500px-Nicola_Fratoianni_Quirinale_2022_%28cropped%29.jpg"
   }
 ]

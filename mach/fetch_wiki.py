@@ -96,7 +96,7 @@ def main():
         data = json.load(f)
 
     for i, person in enumerate(data):
-        name = person["name"]
+        name = person["politician"]
         print(f"[{i + 1}/{len(data)}] Processing: {name}...")
 
         page_url, image_url = fetch_wikipedia_data(name)
