@@ -34,16 +34,29 @@ function collectKeys(value, keys, seen) {
   return keys;
 }
 
-test('no active HTML, CSS, or JS file references an external URL', () => {
+test('external URLs are limited to the pinned Gemma fallback runtime', () => {
   const files = [];
   walkFiles(path.join(ROOT, 'shared'), files);
   for (const app of APPS) walkFiles(path.join(ROOT, app), files);
   files.push(path.join(ROOT, 'index.html'));
-  const urlPattern = /https?:\/\//i;
+  const allowedFiles = new Set([
+    path.join(ROOT, 'shared', 'gemma-fallback.js'),
+    path.join(ROOT, 'shared', 'gemma-worker.js')
+  ]);
+  const allowedUrl = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+  const urlPattern = /https?:\/\/[^\s'"`]+/gi;
   for (const file of files) {
     if (!/\.(html|css|js|cjs|json)$/i.test(file)) continue;
     if (file.includes(path.sep + 'tests' + path.sep)) continue;
-    assert.equal(urlPattern.test(read(file)), false, 'external URL found in ' + path.relative(ROOT, file));
+    const matches = read(file).match(urlPattern) || [];
+    if (allowedFiles.has(file)) {
+      assert.ok(matches.length > 0, path.relative(ROOT, file) + ' should contain the pinned CDN URL');
+      for (const url of matches) {
+        assert.equal(url, allowedUrl, 'unexpected external URL in ' + path.relative(ROOT, file));
+      }
+    } else {
+      assert.deepEqual(matches, [], 'external URL found in ' + path.relative(ROOT, file));
+    }
   }
 });
 
@@ -52,6 +65,7 @@ test('all three app pages share the same skeleton, stylesheet order, and script 
   const expectedScripts = [
     '../shared/sprites.js',
     '../shared/narrator.js',
+    '../shared/gemma-fallback.js',
     '../shared/nano-ui.js',
     '../shared/streamer.js',
     '../shared/nano-game.js',
@@ -178,7 +192,11 @@ test('active app content has no fallback, hint-heuristic, counsel, frame, or gal
   assert.equal(/fallbackFor|fallbacks|counsel:\s*'|frames\s*:/i.test(fellowshipText), false, 'Fellowship must not keep fallback or counsel content');
 
   const narratorText = read(path.join(ROOT, 'shared', 'narrator.js'));
-  assert.equal(/fallback/i.test(narratorText), false, 'narrator must not contain fallback handling');
+  assert.match(narratorText, /LOTR_GEMMA_FALLBACK/, 'narrator should integrate the shared Gemma fallback');
+  const gemmaFallbackText = read(path.join(ROOT, 'shared', 'gemma-fallback.js'));
+  assert.match(gemmaFallbackText, /gemma3-1b-it-q4f16_1-MLC/);
+  assert.match(gemmaFallbackText, /web-llm@0\.2\.89/);
+  assert.match(gemmaFallbackText, /context_window_size:\s*CONTEXT_WINDOW/);
   const nanoUiText = read(path.join(ROOT, 'shared', 'nano-ui.js'));
   assert.equal(/mountNanoPill/.test(nanoUiText), false, 'old pill API must be removed');
   const themeText = read(path.join(ROOT, 'shared', 'theme.css'));

@@ -59,7 +59,8 @@
         persona: 'riddle-intent',
         system: CONTENT.intentSystem,
         user: LOGIC.buildIntentUser(current, ctx.text),
-        maxWords: 1,
+        maxWords: 16,
+        finalRule: 'Reply with exactly one word: HINT or GUESS. Plain text only.',
         timeoutMs: 4000
       });
       if (!intentRes || !intentRes.ok) throw new Error('Intent check failed');

@@ -16,6 +16,18 @@ test('mirror content keeps only the bounded system prompt and no fallback or see
   assert.equal(CONTENT.fallbackVisions, undefined, 'fallback visions must be removed');
 });
 
+test('mirror prompt includes three example visions within 24 words', () => {
+  assert.match(CONTENT.system, /\nExample replies:\n/);
+  const lines = CONTENT.system.split('\n').filter((line) => line.startsWith('- ')).map((line) => line.slice(2));
+  assert.equal(lines.length, 3);
+  for (const line of lines) {
+    const words = line.replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean);
+    assert.ok(words.length <= 24, 'vision example exceeds 24 words: ' + line);
+    assert.equal(/["*]/.test(line), false, line);
+    assert.match(line, /\byou\b/i, 'vision example should stay in second person: ' + line);
+  }
+});
+
 test('validateInput trims, rejects blanks, and caps length', () => {
   assert.deepEqual(LOGIC.validateInput('  What   lies   ahead?  '), { ok: true, value: 'What lies ahead?', error: '' });
   assert.equal(LOGIC.validateInput('').ok, false);

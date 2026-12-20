@@ -208,7 +208,12 @@
       rng: typeof config.rng === 'function' ? config.rng : Math.random
     });
 
-    var narrator = NARRATOR.createNarrator({ timeoutMs: 9000, idleTimeoutMs: 6000 });
+    var narrator = NARRATOR.createNarrator({
+      timeoutMs: 9000,
+      idleTimeoutMs: 6000,
+      fallbackTimeoutMs: 90000,
+      fallbackIdleTimeoutMs: 30000
+    });
     var gate = NANO_UI.mountNanoGate(gateSlot, narrator, {
       personaKeys: config.personaKeys,
       onChange: onGateChange
@@ -417,7 +422,8 @@
             character: characterId,
             state: state,
             gameOver: state === STATE.GAME_OVER,
-            gateReady: !!(gate && gate.isReady())
+            gateReady: !!(gate && gate.isReady()),
+            runtime: gate && typeof gate.getRuntime === 'function' ? gate.getRuntime() : null
           }) || {};
         } catch (err) { view = {}; }
       }
@@ -465,7 +471,8 @@
           character: characterId,
           state: state,
           gameOver: state === STATE.GAME_OVER,
-          gateReady: !!(gate && gate.isReady())
+          gateReady: !!(gate && gate.isReady()),
+          runtime: gate && typeof gate.getRuntime === 'function' ? gate.getRuntime() : null
         });
         if (message && typeof message.text === 'string' && message.text) return message;
       } catch (err) { /* ignore */ }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3ead8">
   <link rel="icon" href="data:,">
-  <title>Tales of Middle-earth â€” small Gemini Nano apps</title>
+  <title>Tales of Middle-earth &mdash; small browser-AI tales</title>
   <link rel="stylesheet" href="shared/theme.css">
   <style>
     .hub {
@@ -60,9 +60,9 @@
 <body>
   <div class="hub">
     <header class="hub-head">
-      <p class="eyebrow">One theme, three small Gemini Nano tales</p>
+      <p class="eyebrow">One theme, three small browser-AI tales</p>
       <h1>Tales of Middle-earth</h1>
-      <p>Each folder is a self-contained little app. The code owns the rules, art, and pacing; Gemini Nano lends its voice from your browser, and every tale stays locked until you choose to enable it.</p>
+      <p>Each folder is a self-contained little app. The code owns the rules, art, and pacing; Gemini Nano lends its voice from your browser when available, and Gemma 3 1B steps in through WebGPU when it is not. Every tale stays locked until you choose to enable it.</p>
     </header>
 
     <div class="grid">
@@ -74,7 +74,7 @@
             <h2>Riddles in the Dark</h2>
           </div>
         </div>
-        <p>Answer seven authored riddles while Gollum taunts, gloats, and hisses in his own Gemini Nano voice.</p>
+        <p>Answer seven authored riddles while Gollum taunts, gloats, and hisses in his own voice.</p>
       </a>
 
       <a class="tale card" href="mirror-of-galadriel/">
@@ -85,7 +85,7 @@
             <h2>The Mirror of Galadriel</h2>
           </div>
         </div>
-        <p>Speak a name or a question, and watch a vision form in the water. Every vision comes fresh from Gemini Nano, and nothing is kept.</p>
+        <p>Speak a name or a question, and watch a vision form in the water. Every vision comes fresh from the browser model, and nothing is kept.</p>
       </a>
 
       <a class="tale card" href="ask-the-fellowship/">
@@ -96,11 +96,13 @@
             <h2>Ask the Fellowship</h2>
           </div>
         </div>
-        <p>Put any question to the counsellor you choose &mdash; Sam, Gandalf, Gollum, or Sauron &mdash; for one sentence of Gemini Nano counsel.</p>
+        <p>Put any question to the counsellor you choose &mdash; Sam, Gandalf, Gollum, or Sauron &mdash; for one sentence of counsel.</p>
       </a>
     </div>
 
-    <p class="want muted">These Gemini Nano features need Chrome on desktop with the built-in Prompt API. Each tale starts locked; choose Enable Gemini Nano to prepare its sessions before playing.</p>
+    <p class="want muted">Each tale prefers Gemini Nano in Chrome on desktop with the built-in Prompt API. Where Gemini Nano cannot be loaded, it falls back to Gemma 3 1B through WebGPU; the first fallback use downloads about 700 MB and caches it in the browser. Each tale starts locked; choose Load assets to prepare its sessions before playing.</p>
+
+    <p class="want muted">Testing local alternatives? Open the experimental <a href="model-lab/">Model Lab</a> (needs WebGPU and downloads one model on first use).</p>
   </div>
 </body>
 </html>

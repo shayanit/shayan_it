@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3ead8">
+  <link rel="icon" href="data:,">
+  <title>Model Lab &mdash; small local voices</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="lab-body">
+  <div id="labRoot" class="lab-page">
+    <a class="lab-back" href="../index.html">&larr; All tales</a>
+
+    <header class="lab-head">
+      <p class="eyebrow">Local model lab</p>
+      <h1>Small Model Voice Lab</h1>
+      <p>Try browser-local alternatives to Gemini Nano without the built-in Prompt API. Each model runs locally through WebGPU (WebLLM, plus Transformers.js for Gemma 3 270M), streams one in-character reply, and shows raw output beside the cleaned line the tales would use.</p>
+    </header>
+
+    <section class="card readiness-card" aria-labelledby="readinessHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="readinessHeading">Device and runtime</h2>
+          <p class="muted">WebGPU is required. The first model load downloads from Hugging Face and is cached by the browser.</p>
+        </div>
+        <span id="engineStateBadge" class="status-badge" data-state="idle">Idle</span>
+      </div>
+      <dl class="status-grid">
+        <div><dt>WebGPU</dt><dd id="gpuStatus">Checking&hellip;</dd></div>
+        <div><dt>Adapter</dt><dd id="adapterStatus">Waiting for check</dd></div>
+        <div><dt>Secure origin</dt><dd id="secureStatus">Checking&hellip;</dd></div>
+        <div><dt>Device memory</dt><dd id="deviceMemoryStatus">Checking&hellip;</dd></div>
+      </dl>
+      <p id="gpuGuidance" class="notice notice-warn" hidden></p>
+    </section>
+
+    <div class="lab-layout">
+      <aside class="lab-sidebar">
+        <section class="card model-card" aria-labelledby="modelHeading">
+          <h2 id="modelHeading">Model</h2>
+          <div id="modelChoices" class="model-choices" role="radiogroup" aria-label="Model"></div>
+          <p class="fine-print">Only one model is loaded at a time. Unloading stops its worker so the next model can take the memory. WebLLM models load with a 1024-token context; Gemma 3 270M runs via Transformers.js with prompts kept to the same short budget.</p>
+          <div class="load-controls">
+            <button id="loadModelBtn" class="btn" type="button" disabled>Load model</button>
+            <button id="unloadModelBtn" class="btn btn-ghost" type="button" hidden>Unload</button>
+          </div>
+          <div id="loadProgressWrap" class="load-progress" hidden>
+            <div class="load-progress-head">
+              <span id="loadProgressLabel">Preparing model&hellip;</span>
+              <span id="loadProgressPercent">0%</span>
+            </div>
+            <div id="loadProgressTrack" class="load-progress-track" role="progressbar" aria-label="Model loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="loadProgressFill" class="load-progress-fill"></span>
+            </div>
+          </div>
+          <p id="loadError" class="notice notice-bad" role="alert" hidden></p>
+        </section>
+
+        <section class="card judge-card" aria-labelledby="judgeHeading">
+          <h2 id="judgeHeading">What to judge</h2>
+          <ul class="judge-list">
+            <li><strong>Voice:</strong> stays in character and sounds natural, not like an assistant.</li>
+            <li><strong>Shape:</strong> one sentence, at most 20 words, with no clipping needed.</li>
+            <li><strong>Cleanliness:</strong> raw and cleaned lines match; no example echoing, labels, quotes, or markdown.</li>
+            <li><strong>Speed:</strong> first token and total time feel usable on this device.</li>
+            <li><strong>Memory:</strong> the tab survives loading and replies, especially on a phone.</li>
+          </ul>
+          <p class="fine-print">Start with Gemma 3 1B. Gemma 3 270M is the tiny experimental Gemma running through Transformers.js. Qwen3 0.6B is the mid fallback with thinking mode forced off; SmolLM2 360M is the ultra-light last resort and needs shader-f16.</p>
+        </section>
+      </aside>
+
+      <main class="lab-main">
+        <section class="card composer-card" aria-labelledby="composerHeading">
+          <h2 id="composerHeading">Test a voice</h2>
+
+          <div class="field">
+            <span class="field-label">Persona</span>
+            <div id="personaTabs" class="persona-tabs" role="group" aria-label="Persona"></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="systemPrompt">System prompt</label>
+              <button id="resetPromptBtn" class="text-btn" type="button">Reset prompt</button>
+            </div>
+            <textarea id="systemPrompt" class="textarea" rows="8" maxlength="1200" spellcheck="true"></textarea>
+            <p id="promptMeta" class="field-hint"></p>
+            <p id="promptError" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="questionInput">Traveller&rsquo;s question</label>
+            <div id="questionSamples" class="sample-row" aria-label="Sample questions"></div>
+            <textarea id="questionInput" class="textarea" rows="2" maxlength="200" placeholder="Ask the counsellor a question&hellip;"></textarea>
+            <p id="questionError" class="field-error" hidden></p>
+          </div>
+
+          <div class="gen-controls">
+            <label class="number-field" for="maxTokensInput">
+              <span>Max tokens</span>
+              <input id="maxTokensInput" class="input" type="number" min="10" max="100" step="1" value="50">
+            </label>
+            <label class="number-field" for="temperatureInput">
+              <span>Temperature</span>
+              <input id="temperatureInput" class="input" type="number" min="0" max="1" step="0.05" value="0.7">
+            </label>
+            <span id="thinkingTag" class="chip chip-info" hidden>Thinking mode: off (forced)</span>
+          </div>
+
+          <div class="ask-row">
+            <button id="askBtn" class="btn" type="button" disabled>Ask</button>
+            <button id="stopBtn" class="btn btn-ghost" type="button" disabled>Stop</button>
+          </div>
+          <p id="generateError" class="notice notice-bad" role="alert" hidden></p>
+        </section>
+
+        <section class="card result-card" aria-labelledby="resultHeading">
+          <div class="section-head">
+            <h2 id="resultHeading">Reply</h2>
+            <span id="resultMeta" class="result-meta">No run yet</span>
+          </div>
+          <p id="emptyResult" class="empty-result">Load a model, choose a voice, and ask a question. The streaming reply, raw output, cleaned line, and timings will appear here.</p>
+          <div id="resultBody" hidden>
+            <div class="result-block">
+              <h3>Raw reply</h3>
+              <p id="rawReply" class="reply-raw" aria-live="polite"></p>
+            </div>
+            <div class="result-block">
+              <h3>Cleaned line for the app</h3>
+              <p id="cleanedReply" class="reply-cleaned"></p>
+            </div>
+            <div id="warningChips" class="chip-row" aria-label="Warnings"></div>
+            <dl class="metric-grid">
+              <div><dt>First token</dt><dd id="metricFirstToken">&mdash;</dd></div>
+              <div><dt>Total time</dt><dd id="metricTotalTime">&mdash;</dd></div>
+              <div><dt>Completion tokens</dt><dd id="metricCompletionTokens">&mdash;</dd></div>
+              <div><dt>Speed</dt><dd id="metricTokensPerSecond">&mdash;</dd></div>
+              <div><dt>Prompt tokens</dt><dd id="metricPromptTokens">&mdash;</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="card history-card" aria-labelledby="historyHeading">
+          <div class="section-head">
+            <div>
+              <h2 id="historyHeading">Run history</h2>
+              <p class="muted">Kept for this tab only. Export JSON to compare desktop and phone results.</p>
+            </div>
+            <div class="history-actions">
+              <button id="exportBtn" class="btn btn-ghost" type="button" disabled>Export JSON</button>
+              <button id="clearHistoryBtn" class="btn btn-ghost" type="button" disabled>Clear results</button>
+            </div>
+          </div>
+          <p id="historyEmpty" class="muted history-empty">No runs yet.</p>
+          <ol id="historyList" class="history-list"></ol>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script defer src="../shared/narrator.js"></script>
+  <script defer src="personas.js"></script>
+  <script defer src="logic.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

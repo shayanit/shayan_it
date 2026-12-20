@@ -28,7 +28,7 @@
       var persona = personaFor(ctx.character) || personas[0] || { name: 'The Fellowship', shortName: 'the council', role: 'Counsellors of Middle-earth' };
       var status = 'Ask ' + persona.shortName + ' a question.';
       if (ctx.state === 'busy') status = persona.shortName + ' is considering your question\u2026';
-      else if (ctx.state === 'locked') status = 'Gemini Nano is locked.';
+      else if (ctx.state === 'locked') status = 'Enable the narrator to ask a question.';
       return {
         eyebrow: 'Ask the Fellowship',
         title: persona.name,

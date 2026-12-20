@@ -15,7 +15,7 @@
     function scenario(ctx) {
       var status = 'The water is still.';
       if (ctx.state === 'busy') status = 'The water stirs\u2026';
-      else if (ctx.state === 'locked') status = 'The water waits for Gemini Nano.';
+      else if (ctx.state === 'locked') status = 'Enable the narrator and look into the water.';
       return {
         eyebrow: 'The Mirror of Galadriel',
         title: 'Look into the water',

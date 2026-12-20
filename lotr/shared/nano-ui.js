@@ -8,6 +8,7 @@
   'use strict';
 
   var CHROME_GUIDANCE = 'Gemini Nano is not available in this browser. Open this page in Chrome on desktop to enable Gemini Nano.';
+  var FALLBACK_GUIDANCE = 'Gemini Nano could not be loaded. Using Gemma 3 1B via WebGPU; first load downloads the model and caches it in this browser.';
 
   function mountNanoGate(container, narrator, opts) {
     opts = opts || {};
@@ -20,6 +21,7 @@
         markInterrupted: function () {},
         isReady: function () { return false; },
         getState: function () { return 'load-failed'; },
+        getRuntime: function () { return null; },
         destroy: function () {}
       };
     }
@@ -42,7 +44,7 @@
     var enableBtn = document.createElement('button');
     enableBtn.type = 'button';
     enableBtn.className = 'btn nano-gate-enable';
-    enableBtn.textContent = 'Enable Gemini Nano';
+    enableBtn.textContent = 'Load assets';
 
     row.appendChild(labelEl);
     row.appendChild(enableBtn);
@@ -78,6 +80,10 @@
 
     var state = 'locked';
     var percent = null;
+    var source = null;
+    var stage = null;
+    var runtime = null;
+    var guidanceText = '';
     var destroyed = false;
     var attempt = 0;
     var enablePromise = null;
@@ -86,46 +92,93 @@
       try { onChange(!!ready); } catch (err) { /* ignore onChange errors */ }
     }
 
+    function sourceLabel() {
+      return source === 'gemma' ? 'Gemma 3 1B' : 'Gemini Nano';
+    }
+
     function render() {
       bar.setAttribute('data-state', state);
+      if (source) bar.setAttribute('data-source', source);
+      else bar.removeAttribute('data-source');
+      if (stage) bar.setAttribute('data-stage', stage);
+      else bar.removeAttribute('data-stage');
+
       var showEnable = state === 'locked' || state === 'interrupted';
       var showProgress = state === 'loading';
-      var showGuidance = state === 'load-failed';
+      var showGuidance = state === 'load-failed' || (state === 'loading' && source === 'gemma');
 
       enableBtn.hidden = !showEnable;
       enableBtn.disabled = state === 'loading' || state === 'ready';
-      enableBtn.textContent = state === 'interrupted' ? 'Enable again' : 'Enable Gemini Nano';
+      enableBtn.textContent = 'Load assets';
 
       progressWrap.hidden = !showProgress;
       guidance.hidden = !showGuidance;
+      guidance.classList.toggle('is-info', state === 'loading' && source === 'gemma');
+      guidance.textContent = state === 'load-failed'
+        ? (guidanceText || CHROME_GUIDANCE)
+        : (source === 'gemma' ? FALLBACK_GUIDANCE : '');
+      progressWrap.setAttribute('aria-label', sourceLabel() + ' preparation');
 
       if (state === 'locked') {
         labelEl.textContent = 'Gemini Nano is locked.';
       } else if (state === 'interrupted') {
-        labelEl.textContent = 'Gemini Nano was interrupted.';
+        labelEl.textContent = runtime === 'gemma' ? 'Gemma 3 1B was interrupted.' : 'Gemini Nano was interrupted.';
       } else if (state === 'ready') {
-        labelEl.textContent = 'Gemini Nano ready.';
+        labelEl.textContent = runtime === 'gemma' ? 'Gemma 3 1B fallback ready.' : 'Gemini Nano ready.';
       } else if (state === 'load-failed') {
-        labelEl.textContent = 'Gemini Nano could not be enabled here.';
+        labelEl.textContent = 'The narrator could not be enabled here.';
       } else if (state === 'loading') {
         var known = typeof percent === 'number' && isFinite(percent);
+        var isGemma = source === 'gemma';
         if (known) {
           progressWrap.classList.remove('is-indeterminate');
           progressWrap.setAttribute('aria-valuenow', String(percent));
           fill.style.width = percent + '%';
           percentEl.textContent = percent + '%';
-          labelEl.textContent = percent >= 100 ? 'Finishing Gemini Nano\u2026' : 'Enabling Gemini Nano\u2026 ' + percent + '%';
+          if (isGemma) {
+            if (stage === 'warming') {
+              labelEl.textContent = percent >= 100 ? 'Finishing Gemma 3 1B\u2026' : 'Finishing Gemma 3 1B\u2026 ' + percent + '%';
+            } else {
+              labelEl.textContent = percent >= 100 ? 'Finishing Gemma 3 1B\u2026' : 'Downloading & loading Gemma 3 1B\u2026 ' + percent + '%';
+            }
+          } else {
+            labelEl.textContent = percent >= 100 ? 'Finishing Gemini Nano\u2026' : 'Enabling Gemini Nano\u2026 ' + percent + '%';
+          }
         } else {
           progressWrap.classList.add('is-indeterminate');
           progressWrap.removeAttribute('aria-valuenow');
           fill.style.width = '35%';
           percentEl.textContent = '';
-          labelEl.textContent = 'Enabling Gemini Nano\u2026';
+          labelEl.textContent = isGemma
+            ? (stage === 'warming' ? 'Finishing Gemma 3 1B\u2026' : 'Downloading & loading Gemma 3 1B\u2026')
+            : 'Enabling Gemini Nano\u2026';
         }
       }
     }
 
-    function updateProgressNext(nextPercent) {
+    function updateProgressNext(progress) {
+      var nextPercent = null;
+      var nextSource = null;
+      var nextStage = null;
+      if (typeof progress === 'number' || progress === null) {
+        nextPercent = progress;
+      } else if (progress && typeof progress === 'object') {
+        nextPercent = progress.percent;
+        if (progress.source === 'gemini' || progress.source === 'gemma') nextSource = progress.source;
+        if (typeof progress.stage === 'string') nextStage = progress.stage;
+      }
+
+      if (nextSource && nextSource !== source) {
+        source = nextSource;
+        percent = null;
+        stage = nextStage;
+      } else if (nextSource) {
+        source = nextSource;
+        if (nextStage) stage = nextStage;
+      } else if (nextStage) {
+        stage = nextStage;
+      }
+
       if (nextPercent === null || typeof nextPercent !== 'number' || !isFinite(nextPercent)) {
         if (percent === null) percent = null;
       } else {
@@ -143,25 +196,34 @@
       var myAttempt = ++attempt;
       state = 'loading';
       percent = null;
+      source = null;
+      stage = null;
+      runtime = null;
+      guidanceText = '';
       render();
       notify(false);
 
       var run = Promise.resolve().then(function () {
         return narrator.warm(personaKeys, function (progress) {
           if (destroyed || myAttempt !== attempt) return;
-          updateProgressNext(progress && typeof progress.percent === 'number' ? progress.percent : null);
+          updateProgressNext(progress);
         });
       }).then(function (res) {
         if (destroyed || myAttempt !== attempt) return false;
         if (res && res.ok) {
           state = 'ready';
           percent = 100;
+          runtime = res.runtime === 'gemma' ? 'gemma' : 'gemini';
+          source = runtime;
+          guidanceText = '';
           render();
           notify(true);
           return true;
         }
         state = 'load-failed';
         percent = null;
+        runtime = null;
+        guidanceText = res && res.guidance ? String(res.guidance) : '';
         render();
         notify(false);
         return false;
@@ -169,6 +231,8 @@
         if (destroyed || myAttempt !== attempt) return false;
         state = 'load-failed';
         percent = null;
+        runtime = null;
+        guidanceText = '';
         render();
         notify(false);
         return false;
@@ -187,6 +251,8 @@
       enablePromise = null;
       state = 'interrupted';
       percent = null;
+      source = null;
+      stage = null;
       render();
       notify(false);
     }
@@ -207,6 +273,7 @@
       markInterrupted: markInterrupted,
       isReady: function () { return state === 'ready'; },
       getState: function () { return state; },
+      getRuntime: function () { return runtime; },
       destroy: destroy
     };
   }

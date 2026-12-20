@@ -45,12 +45,34 @@
   }
 
   function parseIntentReply(text) {
-    var s = String(text === undefined || text === null ? '' : text).toUpperCase();
-    s = s.replace(/[^A-Z]+/g, ' ').trim();
-    if (!s) return '';
-    var tokens = s.split(' ');
-    var hasHint = tokens.indexOf('HINT') !== -1 || tokens.indexOf('HINTS') !== -1;
-    var hasGuess = tokens.indexOf('GUESS') !== -1 || tokens.indexOf('ANSWER') !== -1;
+    var raw = String(text === undefined || text === null ? '' : text);
+    raw = raw.replace(/<think>[\s\S]*?<\/think>/gi, ' ').replace(/<think>[\s\S]*$/i, ' ').trim();
+    if (!raw) return '';
+    var upper = raw.toUpperCase();
+
+    var explicitPattern = /(?:ANSWER|LABEL|CLASSIFICATION|CLASS|INTENT|OUTPUT|RESULT|CATEGORY)\s*(?:IS|:|=|->|-|>)?\s*(HINT|GUESS)\b/g;
+    var explicitMatches = upper.match(explicitPattern);
+    if (explicitMatches && explicitMatches.length) {
+      var lastExplicit = explicitMatches[explicitMatches.length - 1];
+      var label = /(HINT|GUESS)\s*$/.exec(lastExplicit);
+      if (label) return label[1] === 'HINT' ? 'hint' : 'guess';
+    }
+
+    var cleaned = upper
+      .replace(/\bHINT\s*(?:\/|OR|,)?\s*GUESS\b/g, ' ')
+      .replace(/\bGUESS\s*(?:\/|OR|,)?\s*HINT\b/g, ' ')
+      .replace(/\b(?:NOT|NO|ISNT|IS NOT|WITHOUT|RATHER THAN|INSTEAD OF)\s+(?:A\s+|AN\s+|THE\s+)?(?:HINT|HINTS|GUESS|GUESSES|GUESSING)\b/g, ' ');
+    cleaned = cleaned.replace(/[^A-Z]+/g, ' ').trim();
+    if (!cleaned) return '';
+    var tokens = cleaned.split(' ').filter(Boolean);
+    var hintTokens = ['HINT', 'HINTS', 'CLUE', 'CLUES', 'HELP'];
+    var guessTokens = ['GUESS', 'GUESSES', 'GUESSING'];
+    var hasHint = false;
+    var hasGuess = false;
+    for (var i = 0; i < tokens.length; i++) {
+      if (hintTokens.indexOf(tokens[i]) !== -1) hasHint = true;
+      if (guessTokens.indexOf(tokens[i]) !== -1) hasGuess = true;
+    }
     if (hasHint && hasGuess) return '';
     if (hasHint) return 'hint';
     if (hasGuess) return 'guess';
@@ -58,9 +80,7 @@
   }
 
   function buildIntentUser(riddle, text) {
-    var riddleText = riddle && typeof riddle.text === 'string' ? riddle.text : '';
-    return 'Riddle: "' + riddleText + '". Player wrote: "' + String(text || '').trim() +
-      '". Reply HINT if the player is asking for a hint, otherwise GUESS.';
+    return 'Player wrote: "' + String(text || '').trim() + '".';
   }
 
   function buildHintUser(riddle, text) {

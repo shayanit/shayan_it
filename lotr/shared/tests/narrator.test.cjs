@@ -341,3 +341,221 @@ test('destroy tears down warmed sessions', async () => {
   assert.equal(after.ok, false);
   assert.equal(after.reason, 'not-ready');
 });
+
+function makeGemmaFallback(config) {
+  config = config || {};
+  const fallback = {
+    loadCalls: [],
+    generateCalls: [],
+    interruptCalls: 0,
+    destroyCalls: 0,
+    load: function (onProgress) {
+      fallback.loadCalls.push(onProgress);
+      if (config.loadError) return Promise.reject(config.loadError);
+      if (config.loadResult) return Promise.resolve(config.loadResult);
+      if (Array.isArray(config.loadProgress)) {
+        for (const p of config.loadProgress) {
+          if (typeof onProgress === 'function') onProgress(p);
+        }
+      }
+      return Promise.resolve({ ok: true });
+    },
+    generate: function (params, onChunk) {
+      fallback.generateCalls.push(params);
+      if (config.generate) return config.generate(params, onChunk, fallback);
+      const chunks = Array.isArray(config.chunks) ? config.chunks : ['Yesss, ', 'Yesss, precious.'];
+      for (const chunk of chunks) {
+        if (typeof onChunk === 'function') onChunk(chunk);
+      }
+      return Promise.resolve({ ok: true, text: config.reply !== undefined ? config.reply : chunks[chunks.length - 1] });
+    },
+    interrupt: function () { fallback.interruptCalls++; },
+    destroy: function () { fallback.destroyCalls++; }
+  };
+  return fallback;
+}
+
+test('prompt builders keep the same examples and final rule for both engines', () => {
+  const system = 'You are Sam.\nExample replies:\n- One.\n- Two.\n- Three.';
+  const req = { system: system, user: 'The traveller asks: "Why?"', maxWords: 20 };
+  const prompt = NARRATOR.buildPromptText(req);
+  const messages = NARRATOR.buildChatMessages(req);
+  assert.equal(prompt, system + '\n\nThe traveller asks: "Why?"\n\n' + NARRATOR.buildFinalRule(req, 20));
+  assert.equal(messages.length, 2);
+  assert.deepEqual(messages[0], { role: 'system', content: system });
+  assert.equal(messages[1].role, 'user');
+  assert.equal(messages[1].content, 'The traveller asks: "Why?"\n\n' + NARRATOR.buildFinalRule(req, 20));
+  assert.match(NARRATOR.buildFinalRule({}, 1), /at most 1 word\./);
+  assert.equal(NARRATOR.maxTokensForWords(1), 12);
+  assert.equal(NARRATOR.maxTokensForWords(14), 35);
+  assert.equal(NARRATOR.maxTokensForWords(16), 40);
+  assert.equal(NARRATOR.maxTokensForWords(20), 50);
+  assert.equal(NARRATOR.maxTokensForWords(24), 60);
+  assert.equal(NARRATOR.maxTokensForWords(100), 64);
+
+  const custom = { system: 'S', user: 'U', maxWords: 1, finalRule: 'Reply with exactly one word: HINT or GUESS. Plain text only.' };
+  assert.match(NARRATOR.buildPromptText(custom), /Reply with exactly one word: HINT or GUESS\. Plain text only\.$/);
+  assert.ok(NARRATOR.buildChatMessages(custom)[1].content.endsWith('Reply with exactly one word: HINT or GUESS. Plain text only.'));
+});
+
+test('warm falls back to Gemma when Gemini is unavailable and resets progress by source', async () => {
+  const lm = makeLanguageModel({ availability: 'no' });
+  const gemma = makeGemmaFallback({
+    loadProgress: [
+      { percent: 10, source: 'gemma', stage: 'loading' },
+      { percent: 55, source: 'gemma', stage: 'loading' },
+      { percent: 100, source: 'gemma', stage: 'loading' }
+    ]
+  });
+  const narrator = NARRATOR.createNarrator({ languageModel: lm, gemma: gemma });
+  const events = [];
+  const res = await narrator.warm(['gollum'], (p) => events.push(p));
+  assert.equal(res.ok, true);
+  assert.equal(res.runtime, 'gemma');
+  assert.equal(res.fallbackFrom, 'unavailable');
+  assert.equal(gemma.loadCalls.length, 1);
+  assert.ok(events.length >= 3);
+  for (const event of events) {
+    assert.equal(event.source, 'gemma');
+  }
+  assert.equal(events[events.length - 1].percent, 100);
+  assert.equal(events[events.length - 1].stage, 'ready');
+
+  const chunks = [];
+  const said = await narrator.say({
+    persona: 'gollum',
+    system: 'System.\nExample replies:\n- A.\n- B.\n- C.',
+    user: 'Answer me.',
+    maxWords: 3
+  }, (text) => chunks.push(text));
+  assert.equal(said.ok, true);
+  assert.equal(said.text, 'Yesss, precious.');
+  assert.equal(chunks[chunks.length - 1], 'Yesss, precious.');
+  const params = gemma.generateCalls[0];
+  assert.equal(params.messages[0].role, 'system');
+  assert.equal(params.messages[0].content, 'System.\nExample replies:\n- A.\n- B.\n- C.');
+  assert.equal(params.messages[1].role, 'user');
+  assert.match(params.messages[1].content, /^Answer me\.\n\nReply with at most 3 words\. Plain text only, one line\. Stay in character\.$/);
+  assert.equal(params.max_tokens, 12);
+  assert.equal(params.temperature, 0.7);
+});
+
+test('Gemma fallback handles session-creation failure, clips output, and preserves Gemini success behavior', async () => {
+  const failingLm = makeLanguageModel({
+    availability: 'available',
+    create: function () { return Promise.reject(new Error('create failed')); }
+  });
+  const gemma = makeGemmaFallback({
+    chunks: ['One ', 'One two ', 'One two three ', 'One two three four'],
+    reply: 'One two three four'
+  });
+  gemma.load = function (onProgress) {
+    gemma.loadCalls.push(onProgress);
+    if (typeof onProgress === 'function') onProgress({ percent: 40, source: 'gemma', stage: 'loading' });
+    return Promise.resolve({ ok: true });
+  };
+  const narrator = NARRATOR.createNarrator({ languageModel: failingLm, gemma: gemma });
+  const res = await narrator.warm(['gollum']);
+  assert.equal(res.ok, true);
+  assert.equal(res.runtime, 'gemma');
+  assert.equal(res.fallbackFrom, 'failed');
+  const chunks = [];
+  const said = await narrator.say({ persona: 'gollum', system: 'S', user: 'U', maxWords: 3 }, (t) => chunks.push(t));
+  assert.equal(said.ok, true);
+  assert.equal(said.text, 'One two three\u2026');
+  assert.equal(chunks[chunks.length - 1], 'One two three four');
+
+  const okLm = makeLanguageModel({ session: { reply: 'Gemini answer.' } });
+  const unusedGemma = makeGemmaFallback({});
+  const okNarrator = NARRATOR.createNarrator({ languageModel: okLm, gemma: unusedGemma });
+  const okWarm = await okNarrator.warm(['gollum']);
+  assert.equal(okWarm.ok, true);
+  assert.equal(okWarm.runtime, 'gemini');
+  assert.equal(unusedGemma.loadCalls.length, 0);
+  const okSay = await okNarrator.say({ persona: 'gollum', user: 'Hello' });
+  assert.equal(okSay.ok, true);
+  assert.equal(okSay.text, 'Gemini answer.');
+  assert.equal(unusedGemma.generateCalls.length, 0);
+});
+
+test('both engines failing returns combined guidance and leaves narrator not-ready', async () => {
+  const lm = makeLanguageModel({ availability: 'no' });
+  const gemma = makeGemmaFallback({
+    loadResult: { ok: false, reason: 'webgpu-unavailable', error: 'WebGPU is not available in this browser.' }
+  });
+  const narrator = NARRATOR.createNarrator({ languageModel: lm, gemma: gemma });
+  const res = await narrator.warm(['gollum']);
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, 'webgpu-unavailable');
+  assert.match(res.guidance, /Gemma 3 1B fallback requires WebGPU/i);
+  assert.equal(res.gemini.reason, 'unavailable');
+  assert.equal(res.fallback.reason, 'webgpu-unavailable');
+  assert.equal(gemma.destroyCalls, 1);
+  const after = await narrator.say({ persona: 'gollum', user: 'hello' });
+  assert.equal(after.ok, false);
+  assert.equal(after.reason, 'not-ready');
+
+  const throwingGemma = makeGemmaFallback({ loadError: new Error('network down') });
+  const brokenNarrator = NARRATOR.createNarrator({ languageModel: lm, gemma: throwingGemma });
+  const broken = await brokenNarrator.warm(['gollum']);
+  assert.equal(broken.ok, false);
+  assert.equal(broken.reason, 'load-failed');
+  assert.match(broken.guidance, /fallback failed to load/i);
+});
+
+test('fallback timeouts interrupt Gemma and re-warm reuses a loaded fallback before Gemini recovery', async () => {
+  const lm = makeLanguageModel({ availability: 'no' });
+  const gemma = makeGemmaFallback({
+    generate: function (params, onChunk, fallback) {
+      fallback.generateCalls.push(params);
+      return new Promise(function () {});
+    }
+  });
+  const narrator = NARRATOR.createNarrator({
+    languageModel: lm,
+    gemma: gemma,
+    fallbackTimeoutMs: 30,
+    fallbackIdleTimeoutMs: 20
+  });
+  assert.equal((await narrator.warm(['gollum'])).runtime, 'gemma');
+  const timedOut = await narrator.say({ persona: 'gollum', system: 'S', user: 'U' });
+  assert.equal(timedOut.ok, false);
+  assert.equal(timedOut.reason, 'timeout');
+  assert.ok(gemma.interruptCalls >= 1);
+  assert.equal((await narrator.say({ persona: 'gollum', user: 'again' })).reason, 'not-ready');
+
+  const rewarmed = await narrator.warm(['gollum']);
+  assert.equal(rewarmed.runtime, 'gemma');
+  assert.equal(gemma.loadCalls.length, 2);
+
+  lm.availability = function () { return Promise.resolve('available'); };
+  const recoveredGemma = makeGemmaFallback({});
+  const recoverNarrator = NARRATOR.createNarrator({ languageModel: lm, gemma: recoveredGemma });
+  assert.equal((await recoverNarrator.warm(['gollum'])).runtime, 'gemini');
+  const geminiSession = lm.sessions[lm.sessions.length - 1];
+  assert.ok(geminiSession);
+});
+
+test('Gemma recovery tears down a fallback and destroy unloads fallback', async () => {
+  let availability = 'no';
+  const lm = makeLanguageModel({ availability: 'no' });
+  lm.availability = function () { return Promise.resolve(availability); };
+  const gemma = makeGemmaFallback({});
+  const narrator = NARRATOR.createNarrator({ languageModel: lm, gemma: gemma });
+  assert.equal((await narrator.warm(['gollum'])).runtime, 'gemma');
+  assert.equal(gemma.destroyCalls, 0);
+  assert.equal((await narrator.warm(['gollum'])).runtime, 'gemma');
+  availability = 'available';
+  const recovered = await narrator.warm(['gollum']);
+  assert.equal(recovered.runtime, 'gemini');
+  assert.equal(gemma.destroyCalls, 1);
+
+  availability = 'no';
+  lm.availability = function () { return Promise.resolve(availability); };
+  const narrator2 = NARRATOR.createNarrator({ languageModel: lm, gemma: makeGemmaFallback({}) });
+  assert.equal((await narrator2.warm(['gollum'])).runtime, 'gemma');
+  narrator2.destroy();
+  const after = await narrator2.say({ persona: 'gollum', user: 'hello' });
+  assert.equal(after.ok, false);
+  assert.equal(after.reason, 'not-ready');
+});

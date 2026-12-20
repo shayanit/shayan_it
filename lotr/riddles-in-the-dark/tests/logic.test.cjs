@@ -34,6 +34,45 @@ test('riddle bank is authored with unique ids, answers, close words, and no hint
   assert.equal(CONTENT.fallbackLines, undefined, 'fallback lines must be removed');
 });
 
+test('riddle prompts include example replies within their word limits', () => {
+  function exampleLines(prompt) {
+    assert.match(prompt, /\nExample replies:\n/);
+    const lines = prompt.split('\n').filter((line) => line.startsWith('- ')).map((line) => line.slice(2));
+    assert.equal(lines.length, 3);
+    return lines;
+  }
+
+  const reactionLines = exampleLines(CONTENT.system);
+  for (const line of reactionLines) {
+    assert.ok(line.replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean).length <= 16, line);
+    assert.equal(/["*]/.test(line), false, line);
+  }
+
+  const hintLines = exampleLines(CONTENT.hintSystem);
+  for (const line of hintLines) {
+    assert.ok(line.replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean).length <= 14, line);
+    assert.equal(/["*]/.test(line), false, line);
+  }
+
+  const answers = [];
+  for (const riddle of CONTENT.riddles) {
+    for (const answer of riddle.answers) answers.push(answer.toLowerCase());
+    for (const close of riddle.close) answers.push(close.toLowerCase());
+  }
+  for (const line of reactionLines.concat(hintLines)) {
+    const lower = line.toLowerCase();
+    for (const word of answers) {
+      assert.equal(lower.includes(word), false, 'example should not leak a riddle answer/close word: ' + line);
+    }
+  }
+
+  assert.match(CONTENT.intentSystem, /\nExamples:\n/);
+  const intentExamples = CONTENT.intentSystem.split('\n').filter((line) => line.startsWith('- '));
+  assert.ok(intentExamples.length >= 3);
+  assert.ok(intentExamples.some((line) => /-> HINT$/.test(line)));
+  assert.ok(intentExamples.some((line) => /-> GUESS$/.test(line)));
+});
+
 test('judging normalizes text and separates correct, close, and wrong guesses', () => {
   const teeth = CONTENT.riddles.find((r) => r.id === 'teeth');
   const egg = CONTENT.riddles.find((r) => r.id === 'egg');
@@ -120,10 +159,8 @@ test('prompt builders carry riddle context for classification, hints, and reacti
   const teeth = CONTENT.riddles.find((r) => r.id === 'teeth');
 
   const intent = LOGIC.buildIntentUser(teeth, 'can I have a hint?');
-  assert.match(intent, /Thirty white horses/);
-  assert.match(intent, /can I have a hint\?/);
-  assert.match(intent, /HINT/);
-  assert.match(intent, /GUESS/);
+  assert.equal(intent, 'Player wrote: "can I have a hint?".');
+  assert.equal(intent.includes('Thirty white horses'), false, 'intent should only see the player message');
 
   const hint = LOGIC.buildHintUser(teeth, 'help me');
   assert.match(hint, /teeth/);
@@ -154,6 +191,17 @@ test('Gemini intent replies parse to hint, guess, or unknown and heuristics are 
   assert.equal(LOGIC.parseIntentReply('HINT or GUESS'), '');
   assert.equal(LOGIC.parseIntentReply(''), '');
   assert.equal(LOGIC.parseIntentReply(null), '');
+  assert.equal(LOGIC.parseIntentReply('The player is asking for a hint, so the answer is HINT.'), 'hint');
+  assert.equal(LOGIC.parseIntentReply('The player wants a hint, not a guess.'), 'hint');
+  assert.equal(LOGIC.parseIntentReply('This is a hint request, not a guess.'), 'hint');
+  assert.equal(LOGIC.parseIntentReply('The player is asking for a hint. Answer: HINT'), 'hint');
+  assert.equal(LOGIC.parseIntentReply('HINT: think about the answer.'), 'hint');
+  assert.equal(LOGIC.parseIntentReply('The player is asking for help.'), 'hint');
+  assert.equal(LOGIC.parseIntentReply('The player is guessing the answer.'), 'guess');
+  assert.equal(LOGIC.parseIntentReply('Not a hint, this is a guess.'), 'guess');
+  assert.equal(LOGIC.parseIntentReply('Player wrote: "teeth". Classification: GUESS'), 'guess');
+  assert.equal(LOGIC.parseIntentReply('<think>maybe</think> GUESS'), 'guess');
+  assert.equal(LOGIC.parseIntentReply('HINT\nGUESS'), '');
   assert.equal(LOGIC.looksLikeHintRequest, undefined);
 });
 

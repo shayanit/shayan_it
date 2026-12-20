@@ -32,6 +32,20 @@ test('four personas are authored with distinct voices, roles, and new sprite ids
   assert.deepEqual([...ids].sort(), ['gandalf', 'gollum', 'sam', 'sauron']);
 });
 
+test('each persona prompt includes three short example replies for small models', () => {
+  for (const persona of CONTENT.personas) {
+    assert.match(persona.system, /\nExample replies:\n/, persona.id + ' should include example replies');
+    const lines = persona.system.split('\n').filter((line) => line.startsWith('- '));
+    assert.equal(lines.length, 3, persona.id + ' should include exactly three examples');
+    for (const line of lines) {
+      const text = line.slice(2);
+      const words = text.replace(/[.,!?;:]/g, '').split(/\s+/).filter(Boolean);
+      assert.ok(words.length <= 20, persona.id + ' example exceeds 20 words: ' + text);
+      assert.equal(/["*]/.test(text), false, persona.id + ' example should stay plain text: ' + text);
+    }
+  }
+});
+
 test('each persona maps to the five new character sprites on disk', () => {
   const seen = new Set();
   for (const persona of CONTENT.personas) {

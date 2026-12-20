@@ -79,9 +79,20 @@
     return 'unavailable';
   }
 
+  function resolveMaxWords(req) {
+    var value = req && req.maxWords;
+    return isNum(value) && value > 0 ? Math.floor(value) : 20;
+  }
+
+  function buildFinalRule(req, maxWords) {
+    if (isObj(req) && isStr(req.finalRule) && req.finalRule.trim()) return req.finalRule.trim();
+    var limit = isNum(maxWords) && maxWords > 0 ? Math.floor(maxWords) : 20;
+    return 'Reply with at most ' + limit + ' word' + (limit === 1 ? '' : 's') + '. Plain text only, one line. Stay in character.';
+  }
+
   function buildPromptText(req) {
     req = req || {};
-    var maxWords = isNum(req.maxWords) && req.maxWords > 0 ? Math.floor(req.maxWords) : 20;
+    var maxWords = resolveMaxWords(req);
     var lines = [];
     if (isStr(req.system) && req.system.trim()) {
       lines.push(req.system.trim());
@@ -91,8 +102,27 @@
       lines.push(req.user.trim());
       lines.push('');
     }
-    lines.push('Reply with at most ' + maxWords + ' words. Plain text only, one line. Stay in character.');
+    lines.push(buildFinalRule(req, maxWords));
     return lines.join('\n');
+  }
+
+  function buildChatMessages(req) {
+    req = req || {};
+    var maxWords = resolveMaxWords(req);
+    var messages = [];
+    if (isStr(req.system) && req.system.trim()) {
+      messages.push({ role: 'system', content: req.system.trim() });
+    }
+    var parts = [];
+    if (isStr(req.user) && req.user.trim()) parts.push(req.user.trim());
+    parts.push(buildFinalRule(req, maxWords));
+    messages.push({ role: 'user', content: parts.join('\n\n') });
+    return messages;
+  }
+
+  function maxTokensForWords(maxWords) {
+    var limit = isNum(maxWords) && maxWords > 0 ? maxWords : 20;
+    return Math.max(12, Math.min(64, Math.ceil(limit * 2.5)));
   }
 
   function normalizeKeys(keys) {
@@ -107,10 +137,10 @@
     return list;
   }
 
-  function createProgressReporter(onProgress) {
+  function createProgressReporter(onProgress, source) {
     var callback = typeof onProgress === 'function' ? onProgress : null;
     var lastPercent = null;
-    return function (percent) {
+    return function (percent, stage) {
       var value;
       if (percent === null || typeof percent !== 'number' || !isFinite(percent)) {
         value = lastPercent;
@@ -120,16 +150,34 @@
         lastPercent = value;
       }
       if (!callback) return;
-      try { callback({ percent: value }); } catch (err) { /* ignore progress consumer errors */ }
+      var event = { percent: value };
+      if (source) event.source = source;
+      if (stage) event.stage = stage;
+      try { callback(event); } catch (err) { /* ignore progress consumer errors */ }
     };
+  }
+
+  function abortedResult() {
+    return { ok: false, reason: 'aborted', status: 'unavailable', detail: '', error: 'Narrator destroyed' };
+  }
+
+  function buildFailureGuidance(gemini, fallback) {
+    if (fallback && fallback.reason === 'webgpu-unavailable') {
+      return 'Gemini Nano could not be enabled, and the Gemma 3 1B fallback requires WebGPU. Open this page over localhost or HTTPS in a current WebGPU-capable browser.';
+    }
+    return 'Gemini Nano could not be enabled and the Gemma 3 1B fallback failed to load. Check your connection and try again.';
   }
 
   function createNarrator(options) {
     options = options || {};
     var timeoutMs = isNum(options.timeoutMs) && options.timeoutMs > 0 ? options.timeoutMs : 9000;
     var idleTimeoutMs = isNum(options.idleTimeoutMs) && options.idleTimeoutMs > 0 ? options.idleTimeoutMs : 6000;
+    var fallbackTimeoutMs = isNum(options.fallbackTimeoutMs) && options.fallbackTimeoutMs > 0 ? options.fallbackTimeoutMs : 90000;
+    var fallbackIdleTimeoutMs = isNum(options.fallbackIdleTimeoutMs) && options.fallbackIdleTimeoutMs > 0 ? options.fallbackIdleTimeoutMs : 30000;
     var sessions = {};
     var destroyed = false;
+    var activeRuntime = null;
+    var fallbackInstance = null;
 
     function destroySession(session) {
       if (!session) return;
@@ -151,6 +199,28 @@
         dropSession(keys[i], sessions[keys[i]]);
       }
       sessions = {};
+    }
+
+    function resolveFallback() {
+      if (options.gemma) {
+        fallbackInstance = options.gemma;
+        return fallbackInstance;
+      }
+      if (fallbackInstance) return fallbackInstance;
+      if (root && root.LOTR_GEMMA_FALLBACK && typeof root.LOTR_GEMMA_FALLBACK.createGemmaFallback === 'function') {
+        fallbackInstance = root.LOTR_GEMMA_FALLBACK.createGemmaFallback();
+        return fallbackInstance;
+      }
+      return null;
+    }
+
+    function destroyFallback() {
+      if (!fallbackInstance) return;
+      var instance = fallbackInstance;
+      fallbackInstance = null;
+      try {
+        if (typeof instance.destroy === 'function') instance.destroy();
+      } catch (err) { /* ignore fallback destroy errors */ }
     }
 
     function resolveAdapter() {
@@ -193,14 +263,7 @@
       };
     }
 
-    async function warm(personaKeys, onProgress) {
-      var keys = normalizeKeys(personaKeys);
-      destroySessions();
-      var report = createProgressReporter(onProgress);
-      if (destroyed) {
-        return { ok: false, reason: 'aborted', status: 'unavailable', detail: '', error: 'Narrator destroyed' };
-      }
-
+    async function warmGemini(keys, report) {
       var adapter = resolveAdapter();
       if (!adapter) {
         return availabilityError({ status: 'unsupported', detail: 'Prompt API not available' });
@@ -209,13 +272,11 @@
       if (probe.status !== 'available' && probe.status !== 'downloadable' && probe.status !== 'downloading') {
         return availabilityError(probe);
       }
-      if (destroyed) {
-        return { ok: false, reason: 'aborted', status: 'unavailable', detail: '', error: 'Narrator destroyed' };
-      }
+      if (destroyed) return abortedResult();
 
       var count = keys.length;
       if (!count) {
-        report(100);
+        report(100, 'ready');
         return { ok: true, status: 'available' };
       }
 
@@ -236,9 +297,9 @@
                   if (!isFinite(total)) total = 0;
                   if (total > 0) {
                     var part = Math.max(0, Math.min(1, loaded / total));
-                    report(((idx + part) / count) * 100);
+                    report(((idx + part) / count) * 100, 'preparing');
                   } else {
-                    report(null);
+                    report(null, 'preparing');
                   }
                 });
               } catch (err) { /* ignore monitor errors */ }
@@ -248,10 +309,10 @@
           if (!session) throw new Error('Gemini Nano did not return a session');
           created[key] = session;
           createdList.push(session);
-          report(((index + 1) / count) * 100);
+          report(((index + 1) / count) * 100, 'preparing');
         }
         sessions = created;
-        report(100);
+        report(100, 'ready');
         return { ok: true, status: 'available' };
       } catch (err) {
         for (var j = 0; j < createdList.length; j++) destroySession(createdList[j]);
@@ -265,8 +326,75 @@
       }
     }
 
+    async function warm(personaKeys, onProgress) {
+      var keys = normalizeKeys(personaKeys);
+      destroySessions();
+      activeRuntime = null;
+      var geminiReport = createProgressReporter(onProgress, 'gemini');
+      if (destroyed) return abortedResult();
+
+      var gemini = await warmGemini(keys, geminiReport);
+      if (destroyed) return abortedResult();
+      if (gemini.ok) {
+        destroyFallback();
+        activeRuntime = 'gemini';
+        return { ok: true, status: 'available', runtime: 'gemini' };
+      }
+      if (gemini.reason === 'aborted') return gemini;
+
+      var fallback = resolveFallback();
+      if (!fallback) {
+        fallbackInstance = null;
+        return gemini;
+      }
+
+      var gemmaReport = createProgressReporter(onProgress, 'gemma');
+      var fallbackResult;
+      try {
+        fallbackResult = await fallback.load(function (evt) {
+          var percent = isObj(evt) ? evt.percent : evt;
+          var stage = isObj(evt) && isStr(evt.stage) ? evt.stage : 'loading';
+          gemmaReport(percent, stage);
+        });
+      } catch (err) {
+        fallbackResult = { ok: false, reason: 'load-failed', error: errorMessage(err) };
+      }
+      if (destroyed) {
+        destroyFallback();
+        return abortedResult();
+      }
+      if (fallbackResult && fallbackResult.ok) {
+        activeRuntime = 'gemma';
+        gemmaReport(100, 'ready');
+        return {
+          ok: true,
+          runtime: 'gemma',
+          fallbackFrom: gemini.reason,
+          geminiReason: gemini.reason
+        };
+      }
+
+      activeRuntime = null;
+      destroyFallback();
+      return {
+        ok: false,
+        reason: (fallbackResult && fallbackResult.reason) || 'load-failed',
+        status: gemini.status || 'unavailable',
+        detail: gemini.detail || '',
+        error: (fallbackResult && fallbackResult.error) || gemini.error || 'Gemma 3 1B fallback failed to load',
+        guidance: buildFailureGuidance(gemini, fallbackResult),
+        gemini: {
+          reason: gemini.reason,
+          status: gemini.status,
+          detail: gemini.detail || '',
+          error: gemini.error || ''
+        },
+        fallback: fallbackResult || null
+      };
+    }
+
     async function runPrompt(session, req, maxWords, onChunk) {
-      var promptText = buildPromptText({ system: req.system, user: req.user, maxWords: maxWords });
+      var promptText = buildPromptText({ system: req.system, user: req.user, maxWords: maxWords, finalRule: req.finalRule });
       var callTimeout = isNum(req.timeoutMs) && req.timeoutMs > 0 ? req.timeoutMs : timeoutMs;
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var totalTimer = null;
@@ -357,15 +485,104 @@
       }
     }
 
+    function runFallbackPrompt(fallback, req, maxWords, onChunk) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        var totalTimer = null;
+        var idleTimer = null;
+        var callTimeout = fallbackTimeoutMs;
+        var idleLimit = fallbackIdleTimeoutMs;
+
+        function clearTimers() {
+          if (totalTimer) { clearTimeout(totalTimer); totalTimer = null; }
+          if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+        }
+
+        function finish(result) {
+          if (settled) return;
+          settled = true;
+          clearTimers();
+          resolve(result);
+        }
+
+        function interruptFallback() {
+          try {
+            if (typeof fallback.interrupt === 'function') fallback.interrupt();
+          } catch (err) { /* ignore interrupt errors */ }
+        }
+
+        function armIdle() {
+          if (idleTimer) clearTimeout(idleTimer);
+          idleTimer = setTimeout(function () {
+            interruptFallback();
+            finish({ ok: false, reason: 'timeout', error: 'Gemma 3 1B stalled without output' });
+          }, idleLimit);
+        }
+
+        totalTimer = setTimeout(function () {
+          interruptFallback();
+          finish({ ok: false, reason: 'timeout', error: 'Gemma 3 1B timed out after ' + Math.round(callTimeout / 1000) + 's' });
+        }, callTimeout);
+        armIdle();
+
+        var temperature = isNum(req.temperature) ? Math.max(0, Math.min(1, req.temperature)) : 0.7;
+        Promise.resolve().then(function () {
+          return fallback.generate({
+            messages: buildChatMessages(req),
+            max_tokens: maxTokensForWords(maxWords),
+            temperature: temperature
+          }, function (streamed) {
+            if (settled) return;
+            armIdle();
+            if (typeof onChunk === 'function') {
+              try { onChunk(streamed); } catch (err) { /* ignore chunk consumer errors */ }
+            }
+          });
+        }).then(function (res) {
+          if (!res || !res.ok) {
+            finish({
+              ok: false,
+              reason: (res && res.reason) || 'generation',
+              error: (res && res.error) || 'Gemma 3 1B generation failed'
+            });
+            return;
+          }
+          finish({ ok: true, text: res.text });
+        }).catch(function (err) {
+          finish({ ok: false, reason: 'generation', error: errorMessage(err) });
+        });
+      });
+    }
+
+    async function sayFallback(fallback, req, maxWords, onChunk) {
+      var result = await runFallbackPrompt(fallback, req, maxWords, typeof onChunk === 'function' ? onChunk : null);
+      if (!result.ok) {
+        activeRuntime = null;
+        return { ok: false, text: '', reason: result.reason, error: result.error };
+      }
+      var cleaned = clipWords(cleanReply(result.text), maxWords);
+      if (!cleaned) {
+        activeRuntime = null;
+        return { ok: false, text: '', reason: 'empty', error: 'Gemma 3 1B returned an empty reply' };
+      }
+      return { ok: true, text: cleaned };
+    }
+
     async function say(req, onChunk) {
       req = req || {};
       var key = isStr(req.persona) ? req.persona.trim() : (isStr(req.key) ? req.key.trim() : '');
+      var maxWords = isNum(req.maxWords) && req.maxWords > 0 ? Math.floor(req.maxWords) : 20;
       if (!key) return { ok: false, text: '', reason: 'not-ready', error: 'No persona key was given' };
+
+      if (activeRuntime === 'gemma') {
+        if (!fallbackInstance) return { ok: false, text: '', reason: 'not-ready', error: 'Gemma 3 1B fallback is not ready' };
+        return sayFallback(fallbackInstance, req, maxWords, onChunk);
+      }
+
       if (!Object.prototype.hasOwnProperty.call(sessions, key)) {
         return { ok: false, text: '', reason: 'not-ready', error: 'Gemini Nano session is not ready' };
       }
       var session = sessions[key];
-      var maxWords = isNum(req.maxWords) && req.maxWords > 0 ? Math.floor(req.maxWords) : 20;
       try {
         var result = await runPrompt(session, req, maxWords, typeof onChunk === 'function' ? onChunk : null);
         if (!result.ok) {
@@ -386,7 +603,9 @@
 
     function destroy() {
       destroyed = true;
+      activeRuntime = null;
       destroySessions();
+      destroyFallback();
     }
 
     return {
@@ -399,6 +618,9 @@
   return {
     createNarrator: createNarrator,
     buildPromptText: buildPromptText,
+    buildChatMessages: buildChatMessages,
+    buildFinalRule: buildFinalRule,
+    maxTokensForWords: maxTokensForWords,
     cleanReply: cleanReply,
     clipWords: clipWords,
     countWords: countWords,
