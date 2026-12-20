@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07080c">
+  <meta name="theme-color" content="#f3ead8">
   <link rel="icon" href="data:,">
   <title>Tales of Middle-earth â€” small Gemini Nano apps</title>
   <link rel="stylesheet" href="shared/theme.css">
@@ -30,7 +30,7 @@
       color: inherit;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .tale:hover { transform: translateY(-2px); border-color: rgba(240, 195, 106, 0.45); }
+    .tale:hover { transform: translateY(-2px); border-color: var(--gold); }
     .tale-top { display: flex; align-items: center; gap: 12px; }
     .tale img {
       display: block;
@@ -39,9 +39,9 @@
       height: 86px;
       object-fit: contain;
       object-position: center bottom;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 6px 10px var(--shadow));
     }
-    .tale h2 { margin: 0; font-size: 19px; color: #fff2d4; }
+    .tale h2 { margin: 0; font-size: 19px; color: var(--heading); }
     .tale p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
     .tale-tag {
       display: inline-block;
