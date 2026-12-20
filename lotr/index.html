@@ -1,0 +1,106 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07080c">
+  <link rel="icon" href="data:,">
+  <title>Tales of Middle-earth â€” small Gemini Nano apps</title>
+  <link rel="stylesheet" href="shared/theme.css">
+  <style>
+    .hub {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 18px 48px;
+    }
+    .hub-head { margin-bottom: 26px; }
+    .hub-head h1 { margin: 0 0 8px; font-size: clamp(30px, 4.6vw, 44px); }
+    .hub-head p { margin: 0; max-width: 660px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .tale {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px 18px 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .tale:hover { transform: translateY(-2px); border-color: rgba(240, 195, 106, 0.45); }
+    .tale-top { display: flex; align-items: center; gap: 12px; }
+    .tale img {
+      display: block;
+      flex: 0 0 auto;
+      width: 64px;
+      height: 86px;
+      object-fit: contain;
+      object-position: center bottom;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    }
+    .tale h2 { margin: 0; font-size: 19px; color: #fff2d4; }
+    .tale p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .tale-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .want { margin: 14px 0 0; line-height: 1.5; }
+    @media (min-width: 620px) {
+      .tale.wide { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hub">
+    <header class="hub-head">
+      <p class="eyebrow">One theme, three small Gemini Nano tales</p>
+      <h1>Tales of Middle-earth</h1>
+      <p>Each folder is a self-contained little app. The code owns the rules, art, and pacing; Gemini Nano lends its voice from your browser, and every tale stays locked until you choose to enable it.</p>
+    </header>
+
+    <div class="grid">
+      <a class="tale card" href="riddles-in-the-dark/">
+        <div class="tale-top">
+          <img src="assets/characters/gollum/idle.png" alt="">
+          <div>
+            <span class="tale-tag">Riddle game</span>
+            <h2>Riddles in the Dark</h2>
+          </div>
+        </div>
+        <p>Answer seven authored riddles while Gollum taunts, gloats, and hisses in his own Gemini Nano voice.</p>
+      </a>
+
+      <a class="tale card" href="mirror-of-galadriel/">
+        <div class="tale-top">
+          <img src="assets/characters/galadriel/idle.png" alt="">
+          <div>
+            <span class="tale-tag">Oracle</span>
+            <h2>The Mirror of Galadriel</h2>
+          </div>
+        </div>
+        <p>Speak a name or a question, and watch a vision form in the water. Every vision comes fresh from Gemini Nano, and nothing is kept.</p>
+      </a>
+
+      <a class="tale card" href="ask-the-fellowship/">
+        <div class="tale-top">
+          <img src="assets/characters/gandalf/idle.png" alt="">
+          <div>
+            <span class="tale-tag">Council panel</span>
+            <h2>Ask the Fellowship</h2>
+          </div>
+        </div>
+        <p>Put any question to the counsellor you choose &mdash; Sam, Gandalf, Gollum, or Sauron &mdash; for one sentence of Gemini Nano counsel.</p>
+      </a>
+    </div>
+
+    <p class="want muted">These Gemini Nano features need Chrome on desktop with the built-in Prompt API. Each tale starts locked; choose Enable Gemini Nano to prepare its sessions before playing.</p>
+  </div>
+</body>
+</html>

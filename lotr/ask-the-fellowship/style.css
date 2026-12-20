@@ -1,0 +1,6 @@
+body {
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(226, 146, 72, 0.17), transparent 65%),
+    linear-gradient(180deg, rgba(7, 8, 12, 0) 40%, rgba(18, 12, 6, 0.38)),
+    var(--bg);
+}
